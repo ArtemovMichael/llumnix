@@ -1,0 +1,91 @@
+timestamp, uuid, memory.used [MiB], memory.total [MiB], utilization.gpu [%], utilization.memory [%], power.draw [W], power.limit [W], temperature.gpu, clocks.current.sm [MHz], clocks.current.memory [MHz], pstate, fan.speed [%], clocks_event_reasons.sw_thermal_slowdown, clocks_event_reasons.hw_thermal_slowdown, clocks_event_reasons.sw_power_cap
+2026/12/02 14:38:28.584, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 0, 23028, 0, 0, 15.07, 150.00, 28, 210, 405, P8, 0, Not Active, Not Active, Not Active
+2026/12/02 14:38:29.591, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 0, 23028, 0, 0, 15.02, 150.00, 28, 210, 405, P8, 0, Not Active, Not Active, Not Active
+2026/12/02 14:38:30.594, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 0, 23028, 0, 0, 15.02, 150.00, 28, 210, 405, P8, 0, Not Active, Not Active, Not Active
+2026/12/02 14:38:31.596, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 0, 23028, 0, 0, 15.02, 150.00, 28, 210, 405, P8, 0, Not Active, Not Active, Not Active
+2026/12/02 14:38:32.598, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 0, 23028, 0, 0, 15.07, 150.00, 28, 210, 405, P8, 0, Not Active, Not Active, Not Active
+2026/12/02 14:38:33.600, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 0, 23028, 0, 0, 15.07, 150.00, 28, 210, 405, P8, 0, Not Active, Not Active, Not Active
+2026/12/02 14:38:34.603, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 0, 23028, 0, 0, 15.02, 150.00, 28, 210, 405, P8, 0, Not Active, Not Active, Not Active
+2026/12/02 14:38:35.605, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 0, 23028, 0, 0, 15.07, 150.00, 28, 210, 405, P8, 0, Not Active, Not Active, Not Active
+2026/12/02 14:38:36.607, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 0, 23028, 0, 0, 15.07, 150.00, 28, 210, 405, P8, 0, Not Active, Not Active, Not Active
+2026/12/02 14:38:37.610, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 0, 23028, 0, 0, 15.07, 150.00, 28, 210, 405, P8, 0, Not Active, Not Active, Not Active
+2026/12/02 14:38:38.612, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 3, 23028, 0, 0, 21.67, 150.00, 29, 900, 6251, P0, 0, Not Active, Not Active, Not Active
+2026/12/02 14:38:39.614, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 3955, 23028, 0, 0, 48.53, 150.00, 30, 1695, 6251, P0, 0, Not Active, Not Active, Not Active
+2026/12/02 14:38:40.616, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 13169, 23028, 94, 3, 56.14, 150.00, 31, 1695, 6251, P0, 0, Not Active, Not Active, Not Active
+2026/12/02 14:38:41.618, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 13169, 23028, 0, 0, 54.47, 150.00, 31, 1695, 6251, P0, 0, Not Active, Not Active, Not Active
+2026/12/02 14:38:42.619, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 13403, 23028, 100, 44, 96.74, 150.00, 35, 1110, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:38:43.621, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21013, 23028, 0, 0, 62.09, 150.00, 32, 1695, 6251, P0, 0, Not Active, Not Active, Not Active
+2026/12/02 14:38:44.623, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21101, 23028, 11, 12, 94.72, 150.00, 34, 1575, 6251, P0, 0, Not Active, Not Active, Not Active
+2026/12/02 14:38:45.626, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 98, 100, 151.59, 150.00, 36, 1005, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:38:46.628, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 100, 43, 148.94, 150.00, 38, 1065, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:38:47.630, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 99, 100, 149.12, 150.00, 38, 1410, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:38:48.634, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 99, 100, 150.76, 150.00, 39, 1365, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:38:49.638, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 98, 100, 149.47, 150.00, 39, 1380, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:38:50.641, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 99, 100, 149.82, 150.00, 40, 1365, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:38:51.646, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 98, 100, 149.63, 150.00, 41, 1380, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:38:52.649, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 100, 43, 148.95, 150.00, 41, 1050, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:38:53.651, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 100, 43, 150.07, 150.00, 42, 1050, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:38:54.654, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 98, 100, 149.82, 150.00, 42, 1395, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:38:55.657, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 99, 100, 149.46, 150.00, 43, 1380, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:38:56.661, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 99, 100, 149.86, 150.00, 43, 1380, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:38:57.665, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 98, 100, 149.97, 150.00, 44, 1410, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:38:58.673, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 99, 100, 150.03, 150.00, 44, 1380, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:38:59.677, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 100, 44, 150.03, 150.00, 45, 1050, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:00.679, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 100, 44, 150.02, 150.00, 45, 1065, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:01.684, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 98, 100, 150.30, 150.00, 45, 1395, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:02.688, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 98, 100, 150.38, 150.00, 45, 1350, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:03.692, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 99, 100, 149.32, 150.00, 46, 1350, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:04.694, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 98, 100, 149.61, 150.00, 46, 1335, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:05.701, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21283, 23028, 99, 100, 149.45, 150.00, 46, 1350, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:06.705, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 150.94, 150.00, 46, 1410, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:07.710, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.34, 150.00, 47, 1425, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:08.714, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.52, 150.00, 47, 1425, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:09.718, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.64, 150.00, 47, 1410, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:10.723, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.68, 150.00, 48, 1425, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:11.727, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 150.03, 150.00, 48, 1410, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:12.732, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.84, 150.00, 48, 1410, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:13.737, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 150.24, 150.00, 48, 1410, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:14.741, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 100, 42, 148.49, 150.00, 48, 1065, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:15.743, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.01, 150.00, 49, 1335, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:16.747, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.37, 150.00, 49, 1365, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:17.750, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 150.15, 150.00, 49, 1365, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:18.754, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 150.46, 150.00, 49, 1365, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:19.758, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.10, 150.00, 49, 1395, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:20.762, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 150.07, 150.00, 49, 1395, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:21.766, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 150.03, 150.00, 50, 1410, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:22.770, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.86, 150.00, 50, 1410, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:23.774, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 152.93, 150.00, 50, 1425, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:24.777, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.56, 150.00, 50, 1440, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:25.781, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.61, 150.00, 50, 1425, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:26.785, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.90, 150.00, 50, 1410, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:27.788, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 100, 42, 148.75, 150.00, 51, 1065, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:28.790, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 148.18, 150.00, 51, 1365, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:29.793, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 148.27, 150.00, 51, 1365, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:30.797, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.34, 150.00, 51, 1365, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:31.801, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.77, 150.00, 51, 1380, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:32.805, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 152.96, 150.00, 51, 1410, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:33.809, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.57, 150.00, 51, 1410, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:34.812, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.55, 150.00, 51, 1410, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:35.815, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 150.06, 150.00, 51, 1395, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:36.817, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 100, 42, 148.88, 150.00, 52, 1050, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:37.821, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.58, 150.00, 52, 1320, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:38.824, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 147.24, 150.00, 52, 1350, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:39.828, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 99, 100, 148.89, 150.00, 52, 1365, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:40.831, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.40, 150.00, 52, 1365, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:41.835, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 152.30, 150.00, 52, 1395, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:42.839, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.68, 150.00, 52, 1380, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:43.843, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 99, 100, 149.76, 150.00, 52, 1395, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:44.847, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.85, 150.00, 52, 1395, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:45.851, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 146.83, 150.00, 53, 1395, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:46.854, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 150.59, 150.00, 53, 1410, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:47.858, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 151.10, 150.00, 53, 1395, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:48.862, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 151.05, 150.00, 53, 1395, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:49.866, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 97, 100, 150.97, 150.00, 53, 1290, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:50.870, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 148.59, 150.00, 53, 1365, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:51.874, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.44, 150.00, 53, 1380, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:52.877, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.47, 150.00, 53, 1395, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:53.881, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 96, 100, 148.74, 150.00, 53, 1080, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:54.883, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 99, 100, 148.16, 150.00, 53, 1380, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:55.886, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 99, 100, 149.58, 150.00, 53, 1365, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:56.889, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 99, 100, 149.65, 150.00, 53, 1365, 6251, P0, 0, Not Active, Not Active, Active
+2026/12/02 14:39:57.892, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 21285, 23028, 98, 100, 149.18, 150.00, 53, 1365, 6251, P0, 0, Not Active, Not Active, Active

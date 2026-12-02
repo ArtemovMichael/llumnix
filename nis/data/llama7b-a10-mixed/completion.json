@@ -1,0 +1,31 @@
+{
+  "status": "complete",
+  "utc": "2026-12-02T14:39:58.093799+00:00",
+  "after_gpu": "name, uuid, memory.total [MiB], memory.used [MiB], power.draw [W], power.limit [W], temperature.gpu, clocks.current.sm [MHz], clocks.current.memory [MHz], utilization.gpu [%]\nNVIDIA A10, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 23028 MiB, 21285 MiB, 149.42 W, 150.00 W, 53, 1380 MHz, 6251 MHz, 98 %",
+  "run_count": 13,
+  "thermal_screen_runs": 3,
+  "total_runs": 16,
+  "thermal_state": {
+    "samples": 90,
+    "consecutive_hot": 0,
+    "latest": {
+      "timestamp": "2026/12/02 14:39:57.892",
+      "uuid": "GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd",
+      "memory.used [MiB]": "21285",
+      "memory.total [MiB]": "23028",
+      "utilization.gpu [%]": "98",
+      "utilization.memory [%]": "100",
+      "power.draw [W]": "149.18",
+      "power.limit [W]": "150.00",
+      "temperature.gpu": "53",
+      "clocks.current.sm [MHz]": "1365",
+      "clocks.current.memory [MHz]": "6251",
+      "pstate": "P0",
+      "fan.speed [%]": "0",
+      "clocks_event_reasons.sw_thermal_slowdown": "Not Active",
+      "clocks_event_reasons.hw_thermal_slowdown": "Not Active",
+      "clocks_event_reasons.sw_power_cap": "Active"
+    },
+    "stop_reason": null
+  }
+}

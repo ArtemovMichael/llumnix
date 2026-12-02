@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "elapsed_s": 20.345664877910167,
+  "runs": 3,
+  "thermal_state": {
+    "samples": 29,
+    "consecutive_hot": 0,
+    "latest": {
+      "timestamp": "2026/12/02 14:40:41.490",
+      "uuid": "GPU-7ede08e0-4340-432a-357d-989f8e9d3e7a",
+      "memory.used [MiB]": "21283",
+      "memory.total [MiB]": "23028",
+      "utilization.gpu [%]": "99",
+      "utilization.memory [%]": "100",
+      "power.draw [W]": "149.89",
+      "power.limit [W]": "150.00",
+      "temperature.gpu": "46",
+      "clocks.current.sm [MHz]": "1410",
+      "clocks.current.memory [MHz]": "6251",
+      "pstate": "P0",
+      "fan.speed [%]": "0",
+      "clocks_event_reasons.sw_thermal_slowdown": "Not Active",
+      "clocks_event_reasons.hw_thermal_slowdown": "Not Active",
+      "clocks_event_reasons.sw_power_cap": "Active"
+    },
+    "stop_reason": null
+  }
+}

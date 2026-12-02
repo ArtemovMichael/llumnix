@@ -1,0 +1,180 @@
+{
+  "model": "huggyllama/llama-7b",
+  "revision": "4782ad278652c7c71b72204d462d6d01eaaf7549",
+  "model_hashes": "model.sha256",
+  "model_hashes_sha256": "bbfe98f957492d3b60760025e6b4a12651e778a7c38c9388a35601bd8dc7bf13",
+  "weights_dtype": "float16",
+  "kv_dtype": "float16",
+  "kv_block_tokens": 16,
+  "kv_bytes_per_token": 524288,
+  "profiler_sha256": "4f3bdcb4fa5acba7fb530964053b1a3b5a596aefec7b1f266d95943e0e9c8026",
+  "platform": {
+    "distribution": "Ubuntu 24.04.5 LTS",
+    "python_platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "python": "3.11.17",
+    "package_manager": "uv 0.13.9",
+    "cpu_model": "AMD Eng Sample: 100-000000425_37/24_N",
+    "visible_logical_cpus": 128,
+    "cgroup_cpu_max": "3071999 100000",
+    "gpu": "NVIDIA A10",
+    "driver": "615.71.10",
+    "driver_reported_cuda": "13.4",
+    "pytorch_cuda": "12.8",
+    "packages": {
+      "vllm": "0.11.0",
+      "torch": "2.8.0+cu128",
+      "transformers": "4.57.1",
+      "huggingface-hub": "0.36.0"
+    }
+  },
+  "requirements_file": "requirements-linux-x86_64.txt.gz",
+  "requirements_uncompressed_sha256": "c1b18ebf80f2259ab023bf2dc3f7b1f58dd6c64bd5db2b7d8322f66c38df6b1a",
+  "requested_config_sha256": "fc887ed55a3955533fb6a3aa684ba0272561172d1d7cf61201fbabfd60050c82",
+  "measurement": {
+    "prompt_tokens_per_request": [
+      [
+        128,
+        128
+      ],
+      [
+        128,
+        1024
+      ],
+      [
+        1024,
+        1024
+      ]
+    ],
+    "seed": 20261103,
+    "input_rng": "random.Random(seed + run_serial)",
+    "input_generator": "one randrange(1000, 30000) call per ID, in enqueue order",
+    "input_hash": "sha256(json.dumps(prompts).encode())",
+    "output_tokens_per_request": 128,
+    "warmup_runs_per_group_per_gpu": 1,
+    "measured_runs_per_group_per_gpu": 3,
+    "gpu_schedule": "GPU 0, then GPU 1, one active GPU at a time",
+    "method": "synchronized in-process offline vLLM V1 LLMEngine.step with CUDA events surrounding execute_model; eager prefill and CUDA Graphs for decode; torch.compile disabled",
+    "tensor_parallel_size": 1,
+    "max_model_len": 2048,
+    "max_num_seqs": 16,
+    "max_num_batched_tokens": 2048,
+    "prefill_chunk_limit_per_request": 1024,
+    "enable_chunked_prefill": true,
+    "enable_prefix_caching": false,
+    "gpu_memory_utilization": 0.92,
+    "async_scheduling": false,
+    "decode_windows_inclusive": [
+      [
+        0,
+        31
+      ],
+      [
+        32,
+        63
+      ],
+      [
+        64,
+        95
+      ],
+      [
+        96,
+        126
+      ]
+    ],
+    "aggregation": "arithmetic means inside each repetition and window, median/min/max across repetitions"
+  },
+  "fixed_step_model": {
+    "reference_fit_data": "../llama7b-a10/simulator_steps.csv",
+    "reference_fit_data_sha256": "f0ae45ccce2d92032b2c5964671d8b6775184d361a05e048d18d3b37d3ba6c2d",
+    "coefficient_source": "../../project.md#время-шага",
+    "coefficient_order": [
+      "a",
+      "b",
+      "d"
+    ],
+    "prefill": [
+      13.09,
+      0.20783,
+      8.99e-06
+    ],
+    "decode": [
+      30.17,
+      0.14361,
+      0.001103
+    ]
+  },
+  "devices": {
+    "gpu0": {
+      "gpu_index": 0,
+      "gpu_uuid": "GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd",
+      "gpu_memory_mib": 23028,
+      "gpu_power_limit_w": 150.0,
+      "kv_usable_blocks": 968,
+      "loaded_utc": "2026-12-02T14:38:44.456331+00:00",
+      "completed_utc": "2026-12-02T14:39:58.093799+00:00",
+      "runs_by_kind": {
+        "thermal_screen": 3,
+        "phase_check_one_output": 1,
+        "warmup": 3,
+        "measured": 9
+      },
+      "gpu_telemetry": {
+        "samples": 90,
+        "temperature_min_c": 28,
+        "temperature_max_c": 53,
+        "measured_samples": 39,
+        "measured_temperature_min_c": 49,
+        "measured_temperature_max_c": 53,
+        "measured_sm_clock_min_mhz": 1050,
+        "measured_sm_clock_max_mhz": 1440,
+        "measured_sw_power_cap_samples": 39,
+        "thermal_throttling_detected": false
+      },
+      "runs_uncompressed_sha256": "2b7e412b3b97c6267ed1077edd47c1225e191ab0d0d2c8e20774dd9d303a81be",
+      "artifact_sha256": {
+        "runs.jsonl.gz": "9f1c6808d76af95318b74d94386788b67c1f62b0ac02e0a9eca681d17dab4215",
+        "steps.csv": "e2d09a71e02430db5ca7ed284fc2963b6435a1b62054f0cd34876fb3edee8e00",
+        "telemetry.csv": "661216e9acf217a7ee5d489c5fc3a8052d5815559d8365f3a196fb4356dfe1aa",
+        "loaded_metadata.json": "46ab0e59520d5a912f4adbd149aa9b8b7c63f4f7ed751e71474919483bb091df",
+        "completion.json": "1c36cb37d6cd24a53aba9452165b8a4eca2f53da6e3bcecdce121d39000620d6",
+        "cooling_screen.json": "51917352a89898a8c85d3e7cfb97de671a64961ab383ad45dbfebc710ab755ed"
+      }
+    },
+    "gpu1": {
+      "gpu_index": 1,
+      "gpu_uuid": "GPU-7ede08e0-4340-432a-357d-989f8e9d3e7a",
+      "gpu_memory_mib": 23028,
+      "gpu_power_limit_w": 150.0,
+      "kv_usable_blocks": 968,
+      "loaded_utc": "2026-12-02T14:40:20.595380+00:00",
+      "completed_utc": "2026-12-02T14:41:33.954984+00:00",
+      "runs_by_kind": {
+        "thermal_screen": 3,
+        "phase_check_one_output": 1,
+        "warmup": 3,
+        "measured": 9
+      },
+      "gpu_telemetry": {
+        "samples": 81,
+        "temperature_min_c": 29,
+        "temperature_max_c": 55,
+        "measured_samples": 39,
+        "measured_temperature_min_c": 50,
+        "measured_temperature_max_c": 55,
+        "measured_sm_clock_min_mhz": 1050,
+        "measured_sm_clock_max_mhz": 1485,
+        "measured_sw_power_cap_samples": 39,
+        "thermal_throttling_detected": false
+      },
+      "runs_uncompressed_sha256": "258e1211557d982a0e999d5d73391015fdb48ec5a121ac02aefd6d44c9f38b93",
+      "artifact_sha256": {
+        "runs.jsonl.gz": "0d8d5db43211ae8aad104ddaaa63992a192f35c3224c83b68f0f6a01f6c6d654",
+        "steps.csv": "8d8801bd58580da7e7ac082625cb2304655668a7ac902f6e484ea9cb3d7a086a",
+        "telemetry.csv": "529ac4af19625715d121428d5715ca1febf689e571714449908ec4a367dcbb10",
+        "loaded_metadata.json": "aedb87246810d4d64ce9c984c1d3e75ee34a5e059a9b5451df91e27a2b52f0ac",
+        "completion.json": "fabaf28b1a3aa9c4366bf8c5bb11341a281a6e3927490eb37ff7cdd402b42ccc",
+        "cooling_screen.json": "4b1e4addef1e84f12d8b266284b8d1f6dc7e29a3ed3295edb41f0a671488f111"
+      }
+    }
+  }
+}

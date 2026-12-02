@@ -20,6 +20,7 @@ import time
 KV_BYTES_PER_TOKEN = 2 * 32 * 32 * 128 * 2
 TOKEN_BUDGET = 2048
 OUTPUT_LEN = 128
+MIXED_PROMPTS = ((128, 128), (128, 1024), (1024, 1024))
 SIMULATOR_FIELDS = [
     "input_tokens",
     "requested_batch",
@@ -42,6 +43,29 @@ SIMULATOR_FIELDS = [
     for metric in ["engine_wall_ms", "executor_cuda_span_ms"]
     for stat in ["median", "min", "max"]
 ]
+MIXED_FIELDS = (
+    [
+        "prompt_tokens_1",
+        "prompt_tokens_2",
+        "phase",
+        "decode_step_index_min",
+        "decode_step_index_max",
+        "context_before_1_min",
+        "context_before_1_max",
+        "context_before_2_min",
+        "context_before_2_max",
+        "scheduled_tokens_total",
+        "attention_pairs_mean",
+        "steps_per_run",
+        "repetitions",
+    ]
+    + [
+        metric + "_" + stat
+        for metric in ["engine_wall_ms", "executor_cuda_span_ms"]
+        for stat in ["median", "min", "max"]
+    ]
+    + ["model_engine_wall_ms", "model_minus_measured_pct"]
+)
 
 
 class ThermalStop(RuntimeError):
@@ -243,6 +267,131 @@ def simulator_steps(rows):
     return output
 
 
+def mixed_steps(rows):
+    runs = {lengths: {} for lengths in MIXED_PROMPTS}
+    metrics = {
+        "engine_wall_ms": "engine_step_wall_ms",
+        "executor_cuda_span_ms": "forward_executor_cuda_span_ms",
+    }
+    for run in rows:
+        if run.get("kind") != "measured":
+            continue
+        lengths = tuple(run["prompt_tokens_per_request"])
+        steps = run["steps"]
+        outputs = run["final_outputs"]
+        # The request ID suffix is the enqueue index.
+        ids = sorted(outputs, key=lambda request_id: request_id.rsplit("-", 1)[-1])
+        if (
+            lengths not in runs
+            or run["status"] != "ok"
+            or run["repeat"] in runs[lengths]
+            or run["requested_batch"] != len(lengths)
+            or run["output_tokens_per_request"] != OUTPUT_LEN
+            or run["prefill_chunk_limit_per_request"] != TOKEN_BUDGET // len(lengths)
+            or len(steps) != OUTPUT_LEN
+            or len(ids) != len(lengths)
+            or any(output["output_tokens"] != OUTPUT_LEN for output in outputs.values())
+        ):
+            raise ValueError(f"Invalid measured run for {lengths}")
+        for index, step in enumerate(steps):
+            requests = {r["request_id"]: r for r in step["scheduled"]}
+            phase = "decode" if index else "prefill"
+            if (
+                step["phase"] != phase
+                or step["active_batch"] != len(lengths)
+                or len(step["scheduled"]) != len(lengths)
+                or requests.keys() != outputs.keys()
+                or step["preempted_request_ids"]
+                or step["scheduled_total_tokens"]
+                != (len(lengths) if index else sum(lengths))
+            ):
+                raise ValueError(
+                    f"Invalid step composition for {lengths} at step {index}"
+                )
+            for request_id, length in zip(ids, lengths):
+                request = requests[request_id]
+                context = length + index - 1 if index else 0
+                count = 1 if index else length
+                prompt, decode = classify(context, length, count)
+                if (
+                    request["prompt_tokens"] != length
+                    or request["computed_before"] != context
+                    or request["scheduled_tokens"] != count
+                    or request["prompt_work"] != prompt
+                    or request["decode_work"] != decode
+                ):
+                    raise ValueError(
+                        f"Invalid token geometry for {request_id} at step {index}"
+                    )
+            if not all(
+                value is not None and math.isfinite(value) and value > 0
+                for value in (step[name] for name in metrics.values())
+            ):
+                raise ValueError(f"Invalid step time for {lengths} at step {index}")
+        runs[lengths][run["repeat"]] = steps
+
+    if any(
+        len(repeats) < 3 or set(repeats) != set(range(len(repeats)))
+        for repeats in runs.values()
+    ):
+        raise ValueError("Need at least three consecutive measured repeats per batch")
+    output = []
+    # Fixed coefficients from nis/project.md, fitted before collecting these measurements.
+    coefficients = {
+        "prefill": (13.09, 0.20783, 0.00000899),
+        "decode": (30.17, 0.14361, 0.001103),
+    }
+    windows = [(0, 1)] + [
+        (start, min(start + 32, OUTPUT_LEN)) for start in range(1, OUTPUT_LEN, 32)
+    ]
+    for lengths, repeats in runs.items():
+        first_repeat = repeats[0]
+        for start, stop in windows:
+            geometry = first_repeat[start:stop]
+            phase = geometry[0]["phase"]
+            scheduled = geometry[0]["scheduled_total_tokens"]
+            attention = statistics.mean(
+                sum(
+                    q * c + q * (q + 1) // 2
+                    for q, c in (
+                        (r["scheduled_tokens"], r["computed_before"])
+                        for r in step["scheduled"]
+                    )
+                )
+                for step in geometry
+            )
+            a, b, d = coefficients[phase]
+            predicted = a + b * scheduled + d * attention
+            row = {
+                "prompt_tokens_1": lengths[0],
+                "prompt_tokens_2": lengths[1],
+                "phase": phase,
+                "decode_step_index_min": start - 1 if start else "",
+                "decode_step_index_max": stop - 2 if start else "",
+                "context_before_1_min": lengths[0] + start - 1 if start else 0,
+                "context_before_1_max": lengths[0] + stop - 2 if start else 0,
+                "context_before_2_min": lengths[1] + start - 1 if start else 0,
+                "context_before_2_max": lengths[1] + stop - 2 if start else 0,
+                "scheduled_tokens_total": scheduled,
+                "attention_pairs_mean": attention,
+                "steps_per_run": stop - start,
+                "repetitions": len(repeats),
+            }
+            for metric, field in metrics.items():
+                samples = [
+                    statistics.mean(s[field] for s in steps[start:stop])
+                    for steps in repeats.values()
+                ]
+                row[metric + "_median"] = statistics.median(samples)
+                row[metric + "_min"] = min(samples)
+                row[metric + "_max"] = max(samples)
+            observed = row["engine_wall_ms_median"]
+            row["model_engine_wall_ms"] = predicted
+            row["model_minus_measured_pct"] = 100 * (predicted - observed) / observed
+            output.append(row)
+    return output
+
+
 def self_check():
     assert (
         cooling_decision(95, "Not Active", "Not Active", 0)[1]
@@ -347,6 +496,68 @@ def self_check():
             pass
         else:
             raise AssertionError("Invalid step measurements accepted")
+
+    mixed = []
+    for lengths in MIXED_PROMPTS:
+        ids = ["request-0", "request-1"]
+        steps = []
+        for index in range(OUTPUT_LEN):
+            scheduled = [
+                {
+                    "request_id": request_id,
+                    "prompt_tokens": length,
+                    "computed_before": length + index - 1 if index else 0,
+                    "scheduled_tokens": 1 if index else length,
+                    "prompt_work": 0 if index else length,
+                    "decode_work": 1 if index else 0,
+                }
+                for request_id, length in zip(ids, lengths)
+            ]
+            steps.append(
+                {
+                    "phase": "decode" if index else "prefill",
+                    "active_batch": 2,
+                    "scheduled": scheduled,
+                    "scheduled_total_tokens": 2 if index else sum(lengths),
+                    "preempted_request_ids": [],
+                    "engine_step_wall_ms": index + 10,
+                    "forward_executor_cuda_span_ms": index + 9,
+                }
+            )
+        for repeat in range(3):
+            mixed.append(
+                {
+                    "kind": "measured",
+                    "status": "ok",
+                    "prompt_tokens_per_request": lengths,
+                    "requested_batch": 2,
+                    "repeat": repeat,
+                    "output_tokens_per_request": OUTPUT_LEN,
+                    "prefill_chunk_limit_per_request": 1024,
+                    "steps": steps,
+                    "final_outputs": {
+                        key: {"output_tokens": OUTPUT_LEN} for key in ids
+                    },
+                }
+            )
+    mixed_costs = mixed_steps(mixed)
+    assert len(mixed_costs) == 15
+    mixed_prefill, mixed_decode = mixed_costs[5:7]
+    assert mixed_prefill["attention_pairs_mean"] == 533056
+    assert mixed_decode["attention_pairs_mean"] == 1185
+    assert mixed_decode["engine_wall_ms_median"] == 26.5
+    assert math.isclose(mixed_decode["model_engine_wall_ms"], 31.764275)
+    mixed[3]["steps"] = [*mixed[3]["steps"]]
+    mixed[3]["steps"][1] = {
+        **mixed[3]["steps"][1],
+        "scheduled": mixed[3]["steps"][1]["scheduled"][:1],
+    }
+    try:
+        mixed_steps(mixed)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("A mixed decode step missing one request was accepted")
 
 
 def write_json(path, value):
@@ -681,26 +892,28 @@ def main(args):
         run_serial = 0
         deadline = time.monotonic() + args.minutes * 60
 
-        def run_cell(
-            length, batch, repeat, kind, output_len=OUTPUT_LEN, instrument=True
-        ):
+        def run_cell(lengths, repeat, kind, output_len=OUTPUT_LEN, instrument=True):
             nonlocal event_pair, run_serial
             assert not engine.has_unfinished_requests()
             run_serial += 1
+            batch = len(lengths)
+            length = lengths[0] if len(set(lengths)) == 1 else None
             chunk = TOKEN_BUDGET // batch
             scheduler.scheduler_config.long_prefill_token_threshold = chunk
             rng = random.Random(20261103 + run_serial)
             prompts = [
-                [rng.randrange(1000, 30000) for _ in range(length)]
-                for _ in range(batch)
+                [rng.randrange(1000, 30000) for _ in range(size)] for size in lengths
             ]
             params = SamplingParams(
                 temperature=0, max_tokens=output_len, ignore_eos=True, detokenize=False
             )
             ids = [
-                f"{kind}-{length}-{batch}-{repeat}-{run_serial}-{i}"
-                for i in range(batch)
+                f"{kind}-{size}-{batch}-{repeat}-{run_serial}-{i}"
+                for i, size in enumerate(lengths)
             ]
+            prompt_geometry = {"input_tokens": length, "requested_batch": batch}
+            if args.mixed:
+                prompt_geometry["prompt_tokens_per_request"] = lengths
             torch.cuda.synchronize()
             torch.cuda.reset_peak_memory_stats()
             begun = time.perf_counter()
@@ -715,8 +928,7 @@ def main(args):
                         {
                             "status": "thermal_abort",
                             "kind": kind,
-                            "input_tokens": length,
-                            "requested_batch": batch,
+                            **prompt_geometry,
                             "repeat": repeat,
                             "steps": steps,
                             "final_outputs": finals,
@@ -781,28 +993,28 @@ def main(args):
             )
             assert all(
                 not s["preempted_request_ids"] for s in steps
-            ), "Preemption invalidates homogeneous cell"
+            ), "Preemption invalidates the batch measurement"
             assert all(
                 s["active_batch"] == batch and s["phase"] != "mixed" for s in steps
             )
             prefill = [s for s in steps if s["phase"] == "prefill"]
             decode = [s for s in steps if s["phase"] == "decode"]
-            assert len(prefill) == math.ceil(length / chunk)
+            assert len(prefill) == math.ceil(max(lengths) / chunk)
             assert len(decode) == output_len - 1
-            assert sum(s["scheduled_total_tokens"] for s in prefill) == length * batch
+            assert sum(s["scheduled_total_tokens"] for s in prefill) == sum(lengths)
             assert all(s["scheduled_total_tokens"] == batch for s in decode)
             occupied = max(
                 sum(r["allocated_blocks"][0] for r in s["scheduled"]) for s in steps
             )
-            expected_blocks = batch * math.ceil(
-                (length + output_len - 1) / actual_block_size
+            expected_blocks = sum(
+                math.ceil((size + output_len - 1) / actual_block_size)
+                for size in lengths
             )
             assert occupied == expected_blocks, (occupied, expected_blocks)
             result = {
                 "status": "ok",
                 "kind": kind,
-                "input_tokens": length,
-                "requested_batch": batch,
+                **prompt_geometry,
                 "repeat": repeat,
                 "run_serial": run_serial,
                 "output_tokens_per_request": output_len,
@@ -848,7 +1060,7 @@ def main(args):
             print(
                 "CELL",
                 kind,
-                length,
+                lengths if args.mixed else length,
                 batch,
                 repeat,
                 round(result["prefill_engine_ms"], 3),
@@ -877,7 +1089,7 @@ def main(args):
         write_json(output_dir / "smoke.json", smoke)
         screen_start = time.monotonic()
         while time.monotonic() - screen_start < 15 and screen_count < 12:
-            run_cell(1024, 8, screen_count, "thermal_screen")
+            run_cell((1024,) * 8, screen_count, "thermal_screen")
             screen_count += 1
         check_cooling()
         assert thermal_state["samples"] > 0, "No cooling telemetry received"
@@ -894,9 +1106,19 @@ def main(args):
             "COOLING_SCREEN_PASSED", screen_count, thermal_state["latest"], flush=True
         )
         run_serial = 0
-        run_cell(128, 1, 0, "phase_check_one_output", output_len=1)
-        for length in ([128, 1024] if args.quick else [128, 512, 1024, 1920]):
-            for batch in ([1, 4] if args.quick else [1, 2, 4, 8, 16]):
+        run_cell((128,), 0, "phase_check_one_output", output_len=1)
+        if args.mixed:
+            for lengths in MIXED_PROMPTS:
+                run_cell(lengths, -1, "warmup")
+            for repeat in range(args.repeats):
+                # Rotate the order so one group does not always run first.
+                for offset in range(len(MIXED_PROMPTS)):
+                    lengths = MIXED_PROMPTS[(repeat + offset) % len(MIXED_PROMPTS)]
+                    run_cell(lengths, repeat, "measured")
+        else:
+            lengths_grid = [128, 1024] if args.quick else [128, 512, 1024, 1920]
+            batches = [1, 4] if args.quick else [1, 2, 4, 8, 16]
+            for length, batch in ((l, b) for l in lengths_grid for b in batches):
                 required_blocks = batch * math.ceil(
                     (length + OUTPUT_LEN - 1) / actual_block_size
                 )
@@ -922,9 +1144,9 @@ def main(args):
                     )
                     continue
                 try:
-                    run_cell(length, batch, -1, "warmup")
+                    run_cell((length,) * batch, -1, "warmup")
                     for repeat in range(args.repeats):
-                        run_cell(length, batch, repeat, "measured")
+                        run_cell((length,) * batch, repeat, "measured")
                 except torch.OutOfMemoryError:
                     append_json(
                         output_dir / "failures.jsonl",
@@ -936,9 +1158,9 @@ def main(args):
                         },
                     )
                     raise
-        for repeat in range(3):
-            run_cell(1024, 4, repeat, "events_off_check", instrument=False)
-            run_cell(1024, 4, repeat, "events_on_check")
+            for repeat in range(3):
+                run_cell((1024,) * 4, repeat, "events_off_check", instrument=False)
+                run_cell((1024,) * 4, repeat, "events_on_check")
         write_json(
             output_dir / "completion.json",
             {
@@ -984,8 +1206,12 @@ if __name__ == "__main__":
     parser.add_argument("--gpu", type=int, default=0)
     parser.add_argument("--self-check", action="store_true")
     parser.add_argument("--summarize", type=Path)
-    parser.add_argument("--steps", type=Path)
-    parser.add_argument("--quick", action="store_true")
+    step_input = parser.add_mutually_exclusive_group()
+    step_input.add_argument("--steps", type=Path)
+    step_input.add_argument("--mixed-steps", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--quick", action="store_true")
+    mode.add_argument("--mixed", action="store_true")
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--minutes", type=float, default=25)
     arguments = parser.parse_args()
@@ -996,15 +1222,16 @@ if __name__ == "__main__":
         print("SELF_CHECK_OK")
     elif arguments.summarize:
         print(summarize(arguments.summarize))
-    elif arguments.steps:
-        if (
-            arguments.output is None
-            or arguments.output.resolve() == arguments.steps.resolve()
-        ):
+    elif arguments.steps or arguments.mixed_steps:
+        source = arguments.steps or arguments.mixed_steps
+        if arguments.output is None or arguments.output.resolve() == source.resolve():
             parser.error("--output must name a CSV file different from the input")
-        rows = simulator_steps(read_runs(arguments.steps))
+        if arguments.mixed_steps:
+            rows, fields = mixed_steps(read_runs(source)), MIXED_FIELDS
+        else:
+            rows, fields = simulator_steps(read_runs(source)), SIMULATOR_FIELDS
         with arguments.output.open("w", newline="") as stream:
-            writer = csv.DictWriter(stream, fieldnames=SIMULATOR_FIELDS)
+            writer = csv.DictWriter(stream, fieldnames=fields)
             writer.writeheader()
             writer.writerows(rows)
     else:

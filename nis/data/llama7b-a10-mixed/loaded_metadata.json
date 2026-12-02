@@ -1,0 +1,494 @@
+{
+  "loaded_utc": "2026-12-02T14:38:44.456331+00:00",
+  "device_name": "NVIDIA A10",
+  "device_total_bytes": 23740153856,
+  "compute_capability": [
+    8,
+    6
+  ],
+  "vllm": "0.11.0",
+  "torch": "2.8.0+cu128",
+  "torch_cuda": "12.8",
+  "before_gpu": "name, uuid, memory.total [MiB], memory.used [MiB], power.draw [W], power.limit [W], temperature.gpu, clocks.current.sm [MHz], clocks.current.memory [MHz], utilization.gpu [%]\nNVIDIA A10, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 23028 MiB, 0 MiB, 15.07 W, 150.00 W, 28, 210 MHz, 405 MHz, 0 %",
+  "after_load_gpu": "name, uuid, memory.total [MiB], memory.used [MiB], power.draw [W], power.limit [W], temperature.gpu, clocks.current.sm [MHz], clocks.current.memory [MHz], utilization.gpu [%]\nNVIDIA A10, GPU-22f4a561-3be9-10c8-8994-5deeeaaef5bd, 23028 MiB, 21101 MiB, 84.24 W, 150.00 W, 32, 1695 MHz, 6251 MHz, 11 %",
+  "geometry": {
+    "num_hidden_layers": 32,
+    "num_key_value_heads": 32,
+    "head_dim": 128,
+    "hidden_size": 4096,
+    "num_attention_heads": 32,
+    "sliding_window": null
+  },
+  "bytes_per_kv_token": 524288,
+  "parameter_numel_by_dtype": {
+    "torch.float16": 6738415616
+  },
+  "checkpoint_numel_by_dtype": {
+    "F16": 6738415616,
+    "F32": 2048
+  },
+  "quant_method_classes": {
+    "UnquantizedEmbeddingMethod": 2,
+    "UnquantizedLinearMethod": 128
+  },
+  "quantization": null,
+  "model_class": "CUDAGraphWrapper",
+  "tokenizer_class": "CachedLlamaTokenizerFast",
+  "hf_config": {
+    "vocab_size": 32000,
+    "max_position_embeddings": 2048,
+    "hidden_size": 4096,
+    "intermediate_size": 11008,
+    "num_hidden_layers": 32,
+    "num_attention_heads": 32,
+    "num_key_value_heads": 32,
+    "hidden_act": "silu",
+    "initializer_range": 0.02,
+    "rms_norm_eps": 1e-06,
+    "pretraining_tp": 1,
+    "use_cache": true,
+    "rope_theta": 10000.0,
+    "rope_scaling": null,
+    "attention_bias": false,
+    "attention_dropout": 0.0,
+    "mlp_bias": false,
+    "head_dim": 128,
+    "return_dict": true,
+    "output_hidden_states": false,
+    "torchscript": false,
+    "dtype": "float16",
+    "pruned_heads": {},
+    "tie_word_embeddings": false,
+    "chunk_size_feed_forward": 0,
+    "is_encoder_decoder": false,
+    "is_decoder": false,
+    "cross_attention_hidden_size": null,
+    "add_cross_attention": false,
+    "tie_encoder_decoder": false,
+    "architectures": [
+      "LlamaForCausalLM"
+    ],
+    "finetuning_task": null,
+    "id2label": {
+      "0": "LABEL_0",
+      "1": "LABEL_1"
+    },
+    "label2id": {
+      "LABEL_0": 0,
+      "LABEL_1": 1
+    },
+    "task_specific_params": null,
+    "problem_type": null,
+    "tokenizer_class": null,
+    "prefix": null,
+    "bos_token_id": 1,
+    "pad_token_id": 0,
+    "eos_token_id": 2,
+    "sep_token_id": null,
+    "decoder_start_token_id": null,
+    "max_length": 20,
+    "min_length": 0,
+    "do_sample": false,
+    "early_stopping": false,
+    "num_beams": 1,
+    "temperature": 1.0,
+    "top_k": 50,
+    "top_p": 1.0,
+    "typical_p": 1.0,
+    "repetition_penalty": 1.0,
+    "length_penalty": 1.0,
+    "no_repeat_ngram_size": 0,
+    "encoder_no_repeat_ngram_size": 0,
+    "bad_words_ids": null,
+    "num_return_sequences": 1,
+    "output_scores": false,
+    "return_dict_in_generate": false,
+    "forced_bos_token_id": null,
+    "forced_eos_token_id": null,
+    "remove_invalid_values": false,
+    "exponential_decay_length_penalty": null,
+    "suppress_tokens": null,
+    "begin_suppress_tokens": null,
+    "num_beam_groups": 1,
+    "diversity_penalty": 0.0,
+    "_name_or_path": "/workspace/kt2/model",
+    "transformers_version": "4.57.1",
+    "max_sequence_length": 2048,
+    "model_type": "llama",
+    "tf_legacy_loss": false,
+    "use_bfloat16": false,
+    "output_attentions": false
+  },
+  "cache_config": {
+    "block_size": 16,
+    "gpu_memory_utilization": 0.92,
+    "swap_space": 4.0,
+    "cache_dtype": "auto",
+    "is_attention_free": false,
+    "num_gpu_blocks_override": null,
+    "sliding_window": null,
+    "enable_prefix_caching": false,
+    "prefix_caching_hash_algo": "sha256",
+    "cpu_offload_gb": 0.0,
+    "calculate_kv_scales": false,
+    "cpu_kvcache_space_bytes": null,
+    "mamba_page_size_padded": null,
+    "mamba_cache_dtype": "auto",
+    "mamba_ssm_cache_dtype": "auto",
+    "num_gpu_blocks": 969,
+    "num_cpu_blocks": 0,
+    "kv_sharing_fast_prefill": false,
+    "kv_cache_memory_bytes": null
+  },
+  "scheduler_config": {
+    "runner_type": "generate",
+    "max_num_batched_tokens": 2048,
+    "max_num_seqs": 16,
+    "max_model_len": 2048,
+    "max_num_partial_prefills": 1,
+    "max_long_partial_prefills": 1,
+    "long_prefill_token_threshold": 2048,
+    "num_lookahead_slots": 0,
+    "cuda_graph_sizes": [
+      32
+    ],
+    "enable_chunked_prefill": true,
+    "is_multimodal_model": false,
+    "max_num_encoder_input_tokens": 2048,
+    "encoder_cache_size": 2048,
+    "send_delta_data": false,
+    "policy": "fcfs",
+    "chunked_prefill_enabled": true,
+    "disable_chunked_mm_input": false,
+    "scheduler_cls": "vllm.v1.core.sched.scheduler.Scheduler",
+    "disable_hybrid_kv_cache_manager": false,
+    "async_scheduling": false
+  },
+  "compilation_config": {
+    "level": 0,
+    "debug_dump_path": "",
+    "cache_dir": "",
+    "backend": "",
+    "custom_ops": [],
+    "splitting_ops": null,
+    "use_inductor": true,
+    "compile_sizes": [],
+    "inductor_compile_config": {
+      "enable_auto_functionalized_v2": false
+    },
+    "inductor_passes": {},
+    "cudagraph_mode": "CUDAGraphMode.FULL_DECODE_ONLY",
+    "use_cudagraph": true,
+    "cudagraph_num_of_warmups": 1,
+    "cudagraph_capture_sizes": [
+      16,
+      8,
+      4,
+      2,
+      1
+    ],
+    "cudagraph_copy_inputs": false,
+    "full_cuda_graph": false,
+    "use_inductor_graph_partition": false,
+    "pass_config": {
+      "enable_fusion": false,
+      "enable_attn_fusion": false,
+      "enable_noop": false,
+      "enable_sequence_parallelism": false,
+      "enable_async_tp": false,
+      "enable_fi_allreduce_fusion": false,
+      "fi_allreduce_fusion_max_token_num": 16384
+    },
+    "max_capture_size": 16,
+    "local_cache_dir": null,
+    "bs_to_padded_graph_size": [
+      0,
+      1,
+      2,
+      4,
+      4,
+      8,
+      8,
+      8,
+      8,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16
+    ],
+    "enabled_custom_ops": {
+      "vocab_parallel_embedding": 1,
+      "column_parallel_linear": 64,
+      "row_parallel_linear": 64,
+      "rotary_embedding": 1,
+      "silu_and_mul": 32,
+      "rms_norm": 65,
+      "parallel_lm_head": 1,
+      "logits_processor": 1
+    },
+    "disabled_custom_ops": {},
+    "traced_files": "set()",
+    "compilation_time": 0.0
+  },
+  "attention_config": {
+    "backend_selection": "auto"
+  },
+  "attention_backend_classes": [
+    "<class 'vllm.v1.attention.backends.flash_attn.FlashAttentionImpl'>"
+  ],
+  "kv_cache_config": {
+    "num_blocks": 969,
+    "kv_cache_tensors": [
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.0.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.1.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.2.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.3.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.4.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.5.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.6.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.7.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.8.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.9.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.10.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.11.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.12.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.13.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.14.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.15.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.16.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.17.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.18.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.19.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.20.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.21.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.22.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.23.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.24.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.25.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.26.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.27.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.28.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.29.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.30.self_attn.attn"
+        ]
+      },
+      {
+        "size": 254017536,
+        "shared_by": [
+          "model.layers.31.self_attn.attn"
+        ]
+      }
+    ],
+    "kv_cache_groups": [
+      {
+        "layer_names": [
+          "model.layers.0.self_attn.attn",
+          "model.layers.1.self_attn.attn",
+          "model.layers.2.self_attn.attn",
+          "model.layers.3.self_attn.attn",
+          "model.layers.4.self_attn.attn",
+          "model.layers.5.self_attn.attn",
+          "model.layers.6.self_attn.attn",
+          "model.layers.7.self_attn.attn",
+          "model.layers.8.self_attn.attn",
+          "model.layers.9.self_attn.attn",
+          "model.layers.10.self_attn.attn",
+          "model.layers.11.self_attn.attn",
+          "model.layers.12.self_attn.attn",
+          "model.layers.13.self_attn.attn",
+          "model.layers.14.self_attn.attn",
+          "model.layers.15.self_attn.attn",
+          "model.layers.16.self_attn.attn",
+          "model.layers.17.self_attn.attn",
+          "model.layers.18.self_attn.attn",
+          "model.layers.19.self_attn.attn",
+          "model.layers.20.self_attn.attn",
+          "model.layers.21.self_attn.attn",
+          "model.layers.22.self_attn.attn",
+          "model.layers.23.self_attn.attn",
+          "model.layers.24.self_attn.attn",
+          "model.layers.25.self_attn.attn",
+          "model.layers.26.self_attn.attn",
+          "model.layers.27.self_attn.attn",
+          "model.layers.28.self_attn.attn",
+          "model.layers.29.self_attn.attn",
+          "model.layers.30.self_attn.attn",
+          "model.layers.31.self_attn.attn"
+        ],
+        "kv_cache_spec": {
+          "block_size": 16,
+          "num_kv_heads": 32,
+          "head_size": 128,
+          "dtype": "torch.float16",
+          "sliding_window": null,
+          "attention_chunk_size": null
+        }
+      }
+    ]
+  },
+  "kv_block_size": 16,
+  "kv_pool_blocks_including_null": 969,
+  "kv_pool_token_slots_including_null": 15504,
+  "kv_pool_bytes_from_geometry": 8128561152,
+  "runner_model_memory_usage": 13477470208,
+  "cuda_allocated_after_load": 21648425984,
+  "cuda_reserved_after_load": 21776826368,
+  "method": "synchronized offline in-process LLMEngine.step; current-stream execute_model events; no HTTP; prefill eager; decode CUDA graphs, no torch.compile"
+}
