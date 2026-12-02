@@ -43,10 +43,10 @@ uvx --from huggingface-hub==0.36.0 hf download huggyllama/llama-7b \
   --include '*.safetensors' '*.json' '*.model'
 (cd llama-7b && sha256sum --check "../$artifact/model.sha256")
 TZ=UTC HF_HUB_OFFLINE=1 VLLM_NO_USAGE_STATS=1 CUDA_DEVICE_ORDER=PCI_BUS_ID \
-  .venv-kt2/bin/python nis/scripts/profile_llama.py \
+  .venv-kt2/bin/python scripts/profile_llama.py \
   --model llama-7b --output profile-kt2 --gpu 0 --mixed --repeats 3
 gzip -n -c profile-kt2/runs.jsonl > profile-kt2/runs.jsonl.gz
-python3 nis/scripts/profile_llama.py --mixed-steps profile-kt2/runs.jsonl.gz \
+python3 scripts/profile_llama.py --mixed-steps profile-kt2/runs.jsonl.gz \
   --output profile-kt2/steps.csv
 ```
 
@@ -54,10 +54,10 @@ python3 nis/scripts/profile_llama.py --mixed-steps profile-kt2/runs.jsonl.gz \
 
 ```bash
 TZ=UTC HF_HUB_OFFLINE=1 VLLM_NO_USAGE_STATS=1 CUDA_DEVICE_ORDER=PCI_BUS_ID \
-  .venv-kt2/bin/python nis/scripts/profile_llama.py \
+  .venv-kt2/bin/python scripts/profile_llama.py \
   --model llama-7b --output profile-kt2-gpu1 --gpu 1 --mixed --repeats 3
 gzip -n -c profile-kt2-gpu1/runs.jsonl > profile-kt2-gpu1/runs.jsonl.gz
-python3 nis/scripts/profile_llama.py --mixed-steps profile-kt2-gpu1/runs.jsonl.gz \
+python3 scripts/profile_llama.py --mixed-steps profile-kt2-gpu1/runs.jsonl.gz \
   --output profile-kt2-gpu1/steps.csv
 ```
 
@@ -65,9 +65,9 @@ python3 nis/scripts/profile_llama.py --mixed-steps profile-kt2-gpu1/runs.jsonl.g
 
 ```bash
 artifact=nis/data/llama7b-a10-mixed
-python3 nis/scripts/profile_llama.py --self-check
+python3 scripts/profile_llama.py --self-check
 for run in "$artifact" "$artifact/gpu1"; do
-  python3 nis/scripts/profile_llama.py --mixed-steps "$run/runs.jsonl.gz" \
+  python3 scripts/profile_llama.py --mixed-steps "$run/runs.jsonl.gz" \
     --output /tmp/llumnix-kt2-steps.csv
   cmp "$run/steps.csv" /tmp/llumnix-kt2-steps.csv
 done

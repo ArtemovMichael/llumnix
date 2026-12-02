@@ -3,7 +3,7 @@ import tempfile
 import unittest
 
 from metrics import RunMeta, compute_metrics, load_event_log, validate_event_log, write_event_log
-from nis.scripts.simulate import MigrationDecision, Simulator
+from simulator.engine import MigrationDecision, Simulator
 from workloads.trace import TraceRequest
 
 

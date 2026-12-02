@@ -21,13 +21,13 @@ Llumnix переносит выполняющиеся LLM-запросы вме�
 
 ## Движок КТ2
 
-Для тестов движка нужен Python 3.10+.
+Для запуска тестов нужен Python 3.10+.
 
 ```sh
-python3 -m unittest discover -s nis/tests -v
+python3 -m unittest discover -s tests -v
 ```
 
-`Simulator` из `nis.scripts.simulate` принимает трассу `TraceRequest` из
+`Simulator` из `simulator.engine` принимает трассу `TraceRequest` из
 `workloads`. В `choose_node(time, nodes, request)` передаётся поступивший
 запрос и состояние узлов, в `choose_migrations(time, nodes)` — только
 состояние узлов. Время в секундах. Снимки содержат очередь, активные
@@ -42,7 +42,7 @@ python3 -m unittest discover -s nis/tests -v
 
 ```python
 from metrics import RunMeta, write_event_log
-from nis.scripts.simulate import Simulator
+from simulator.engine import Simulator
 from workloads.trace import TraceRequest
 
 capacities = {"A": 963, "B": 963}
