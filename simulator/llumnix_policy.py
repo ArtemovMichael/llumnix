@@ -13,9 +13,11 @@ def freeness(node: NodeState, priority_headroom: int = PRIORITY_HEADROOM) -> flo
     return (node.capacity - virtual_load) / max(len(node.active), 1)
 
 
-def choose_node(_time: float, nodes: tuple[NodeState, ...], _request: RequestState) -> str:
+def choose_node(
+    _time: float, nodes: tuple[NodeState, ...], _request: RequestState, *, priority_headroom: int = PRIORITY_HEADROOM
+) -> str:
     by_id = sorted(nodes, key=lambda node: node.id)
-    return max(by_id, key=freeness).id
+    return max(by_id, key=lambda node: freeness(node, priority_headroom)).id
 
 
 def choose_migrations(

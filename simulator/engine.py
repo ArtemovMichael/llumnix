@@ -71,6 +71,10 @@ class _Request:
         return self.trace.input_tokens + max(self.generated - 1, 0)
 
     @property
+    def required_blocks(self):
+        return blocks(self.trace.input_tokens + self.generated)
+
+    @property
     def needs_prefill(self):
         return self.computed < self.prefill_target
 
@@ -81,7 +85,7 @@ class _Request:
     def snapshot(self, phase):
         return RequestState(
             self.trace.request_id, self.trace.arrival_time_s, self.trace.input_tokens,
-            self.trace.priority, self.computed, blocks(self.prefill_target), self.allocated,
+            self.trace.priority, self.computed, self.required_blocks, self.allocated,
             phase, phase == "decode" and self.can_migrate,
         )
 
@@ -192,11 +196,11 @@ class Simulator:
 
     def admit(self, node):
         slots = BATCH_LIMIT - len(node.active) - (self.incoming(node) is not None)
-        committed = sum(max(r.allocated, blocks(r.prefill_target)) for r in node.active)
+        committed = sum(r.required_blocks if r.needs_prefill else r.allocated for r in node.active)
         available = node.capacity - node.reserved - committed
         while node.queue and slots > 0:
             head = node.queue[0]
-            required = blocks(head.prefill_target)
+            required = head.required_blocks
             if available < required:
                 if node.blocked_head != head.trace.request_id:
                     self.log.kv_update(
@@ -232,8 +236,10 @@ class Simulator:
         return "decode", [(r, 1) for r in decode]
 
     def run_step(self, node):
-        self.admit(node)
         phase, batch = self.next_step(node)
+        if node.queue and (phase == "prefill" or node.next_phase == "prefill" or not batch):
+            self.admit(node)
+            phase, batch = self.next_step(node)
         while sum(blocks(r.computed + n) - r.allocated for r, n in batch) > node.free:
             unstarted = max(
                 (r for r, _ in batch if not r.allocated),

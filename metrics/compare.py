@@ -55,7 +55,7 @@ def _check_run_meta_parity(
     if no_mig_meta.migration_enabled:
         issues.append("no_migration run has run_meta.migration_enabled=True")
     if not with_mig_meta.migration_enabled:
-        warnings.append("with_migration run has run_meta.migration_enabled=False")
+        issues.append("with_migration run has run_meta.migration_enabled=False")
 
     no_caps = no_mig_meta.instance_capacities()
     wi_caps = with_mig_meta.instance_capacities()

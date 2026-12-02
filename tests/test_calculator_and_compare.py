@@ -498,12 +498,9 @@ class TestCalculatorAndCompare(unittest.TestCase):
         rep_allowed = compare_paired_runs(meta_no, ev_inc, meta_wi, ev_ok, allow_incomplete=True)
         self.assertTrue(rep_allowed["valid_pairing"], rep_allowed["pairing_issues"])
 
-        # Passing migration_enabled=False as with_migration emits a warning
         rep_both_no = compare_paired_runs(meta_no, ev_ok, meta_no, ev_ok)
-        self.assertTrue(rep_both_no["valid_pairing"], rep_both_no["pairing_issues"])
-        self.assertTrue(
-            any("migration_enabled=False" in w for w in rep_both_no["pairing_warnings"])
-        )
+        self.assertFalse(rep_both_no["valid_pairing"])
+        self.assertIn("with_migration run has run_meta.migration_enabled=False", rep_both_no["pairing_issues"])
 
         # aggregate_paired_runs warns when only one side records trace_sha256
         agg = aggregate_paired_runs(

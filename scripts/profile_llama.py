@@ -261,7 +261,7 @@ def mixed_steps(rows):
         steps = run["steps"]
         outputs = run["final_outputs"]
         # The request ID suffix is the enqueue index.
-        ids = sorted(outputs, key=lambda request_id: request_id.rsplit("-", 1)[-1])
+        ids = sorted(outputs, key=lambda request_id: int(request_id.rsplit("-", 1)[-1]))
         if (
             lengths not in runs
             or run["status"] != "ok"

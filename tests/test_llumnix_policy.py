@@ -19,6 +19,13 @@ class LlumnixReferenceTest(unittest.TestCase):
         self.assertEqual(choose_node(1, (a, b), arrival), "B")
         self.assertEqual(choose_migrations(1, (a, b)), [])
 
+    def test_dispatch_uses_configured_priority_headroom(self):
+        a = NodeState("A", 20, 1, 0, (running("h1", 16, "high"),), (), False)
+        b = NodeState("B", 20, 10, 0, (running("b1", 160),), (), False)
+        arrival = RequestState("new", 1, 16, "normal", 0, 1, 0, "queued", False)
+        self.assertEqual(choose_node(1, (a, b), arrival), "B")
+        self.assertEqual(choose_node(1, (a, b), arrival, priority_headroom=8), "A")
+
     def test_queue_pressure_and_tie_by_id(self):
         queued = RequestState("waiting", 1, 208, "normal", 0, 13, 0, "queued", False)
         a = NodeState("A", 20, 8, 0, (running("a2", 64), running("a1", 64)), (queued,), False)

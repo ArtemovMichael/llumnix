@@ -121,6 +121,29 @@ class SimulatorTest(unittest.TestCase):
         )
         self.assert_valid(events, {"A": 3})
 
+    def test_preempted_request_waits_for_room_to_resume_decode(self):
+        trace = [TraceRequest("a", 0, 16, 8), TraceRequest("b", 0, 16, 8)]
+        events = Simulator({"A": 3}, lambda *_: "A").run(trace)
+        preempted, = [e for e in events if e.event_type == "request_preempt"]
+        self.assertEqual(preempted.request_id, "b")
+        self.assertEqual(preempted.extra["generated_tokens"], 1)
+        a_done = next(e for e in events if e.event_type == "request_finish" and e.request_id == "a")
+        b_resume = next(e for e in events if e.event_type == "prefill_start" and e.extra["resume"])
+        self.assertLess(a_done.seq, b_resume.seq)
+        self.assert_valid(events, {"A": 3})
+
+    def test_decode_does_not_admit_normal_request_ahead_of_preempted_high(self):
+        trace = [TraceRequest("r1", 0, 48, 16, "high"), TraceRequest("r4", 0, 64, 16, "high"),
+                 TraceRequest("r2", 0.001, 16, 3)]
+        events = Simulator({"A": 8}, lambda *_: "A").run(trace)
+        preempted = next(e for e in events if e.event_type == "request_preempt")
+        self.assertEqual(preempted.request_id, "r4")
+        resumed = next(e for e in events if e.event_type == "prefill_start" and e.extra["resume"])
+        self.assertEqual(resumed.request_id, "r4")
+        normal_start = next(e for e in events if e.event_type == "prefill_start" and e.request_id == "r2")
+        self.assertLess(resumed.seq, normal_start.seq)
+        self.assert_valid(events, {"A": 8})
+
     def test_same_request_cannot_move_again_before_decode_progress(self):
         def return_to_other_node(time, nodes):
             for node in nodes:
