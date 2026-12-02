@@ -62,6 +62,8 @@ python3 scripts/profile_llama.py --mixed-steps profile-kt2-gpu1/runs.jsonl.gz \
 ```
 
 Для проверки сохранённых трасс и воспроизведения CSV достаточно Python 3.
+В `metadata.json` сохранены коэффициенты и хэш профайлера на момент замера.
+При пересчёте CSV скрипт использует [текущую модель A10](../../../scripts/a10_profile.py).
 
 ```bash
 artifact=nis/data/llama7b-a10-mixed

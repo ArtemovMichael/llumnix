@@ -7,6 +7,7 @@ from itertools import count
 import math
 
 from metrics import Event, EventLogger
+from scripts.a10_profile import step_time_ms
 from workloads.trace import TraceRequest, validate_trace
 
 NS_PER_SECOND = 1_000_000_000
@@ -15,10 +16,6 @@ BLOCK_BYTES = 8 * 1024**2
 BATCH_LIMIT = 16
 PREFILL_BUDGET = 2048
 MIGRATION_INTERVAL = NS_PER_SECOND // 10
-STEP_MODELS = {
-    "prefill": (13.09, 0.20783, 0.00000899),
-    "decode": (30.17, 0.14361, 0.001103),
-}
 
 
 def blocks(tokens):
@@ -267,9 +264,8 @@ class Simulator:
 
         length = sum(n for _, n in batch)
         attention = sum(n * r.computed + n * (n + 1) // 2 for r, n in batch)
-        a, b, d = STEP_MODELS[phase]
         mixed = len({r.trace.input_tokens for r, _ in batch}) > 1
-        duration = round((a + b * length + d * attention)
+        duration = round(step_time_ms(phase, length, attention)
                          * (self.mixed_step_factor if mixed else 1) * 1_000_000)
         for request, tokens in batch:
             request.allocated = blocks(request.computed + tokens)

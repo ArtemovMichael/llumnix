@@ -7,16 +7,9 @@ import random
 from typing import Any, Sequence
 
 from metrics.calculator import quantile_ceil
+from scripts.a10_profile import step_time_ms
+
 from .trace import TraceRequest
-
-# Fitted step latency coefficients for LLaMA-7B FP16 on A10 (nis/project.md)
-PREFILL_A_MS = 13.09
-PREFILL_B_MS = 0.20783
-PREFILL_D_MS = 0.00000899
-
-DECODE_A_MS = 30.17
-DECODE_B_MS = 0.14361
-DECODE_D_MS = 0.001103
 
 PREFILL_TOKEN_BUDGET = 2048
 
@@ -32,14 +25,13 @@ def estimate_isolated_time_s(input_tokens: int, output_tokens: int) -> float:
     while rem_in > 0:
         q = min(PREFILL_TOKEN_BUDGET, rem_in)
         a_term = q * ctx + q * (q + 1) / 2.0
-        total_ms += PREFILL_A_MS + PREFILL_B_MS * q + PREFILL_D_MS * a_term
+        total_ms += step_time_ms("prefill", q, a_term)
         ctx += q
         rem_in -= q
 
     # Last prefill step emits the first output token; remaining output_tokens - 1 steps are decode.
     for _ in range(output_tokens - 1):
-        a_term = ctx + 1.0
-        total_ms += DECODE_A_MS + DECODE_B_MS * 1.0 + DECODE_D_MS * a_term
+        total_ms += step_time_ms("decode", 1, ctx + 1.0)
         ctx += 1
 
     return total_ms / 1000.0

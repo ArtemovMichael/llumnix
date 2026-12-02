@@ -17,6 +17,11 @@ import tempfile
 import threading
 import time
 
+if __package__:
+    from .a10_profile import step_time_ms
+else:
+    from a10_profile import step_time_ms
+
 KV_BYTES_PER_TOKEN = 2 * 32 * 32 * 128 * 2
 TOKEN_BUDGET = 2048
 OUTPUT_LEN = 128
@@ -305,11 +310,6 @@ def mixed_steps(rows):
     if any(len(repeats) < 3 or set(repeats) != set(range(len(repeats))) for repeats in runs.values()):
         raise ValueError("Need at least three consecutive measured repeats per batch")
     output = []
-    # Fixed coefficients from nis/project.md, fitted before collecting these measurements.
-    coefficients = {
-        "prefill": (13.09, 0.20783, 0.00000899),
-        "decode": (30.17, 0.14361, 0.001103),
-    }
     windows = [(0, 1)] + [(start, min(start + 32, OUTPUT_LEN)) for start in range(1, OUTPUT_LEN, 32)]
     for lengths, repeats in runs.items():
         first_repeat = repeats[0]
@@ -327,8 +327,7 @@ def mixed_steps(rows):
                 )
                 for step in geometry
             )
-            a, b, d = coefficients[phase]
-            predicted = a + b * scheduled + d * attention
+            predicted = step_time_ms(phase, scheduled, attention)
             row = {
                 "prompt_tokens_1": lengths[0],
                 "prompt_tokens_2": lengths[1],
@@ -499,7 +498,7 @@ def self_check():
     assert mixed_prefill["attention_pairs_mean"] == 533056
     assert mixed_decode["attention_pairs_mean"] == 1185
     assert mixed_decode["engine_wall_ms_median"] == 26.5
-    assert math.isclose(mixed_decode["model_engine_wall_ms"], 31.764275)
+    assert mixed_decode["model_engine_wall_ms"] == step_time_ms("decode", 2, 1185)
     mixed[3]["steps"] = [*mixed[3]["steps"]]
     mixed[3]["steps"][1] = {
         **mixed[3]["steps"][1],
