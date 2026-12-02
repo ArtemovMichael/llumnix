@@ -168,6 +168,7 @@ def cmd_aggregate(args: argparse.Namespace) -> int:
             cand_runs,
             baseline_label=args.baseline_label,
             candidate_label=args.candidate_label,
+            strict=not args.allow_mismatched,
         )
     else:
         if not args.inputs:
@@ -237,6 +238,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_agg.add_argument("--format", choices=("json", "markdown"), default="markdown")
     p_agg.add_argument("--allow-incomplete", action="store_true")
     p_agg.add_argument("--ignore-validation", action="store_true")
+    p_agg.add_argument(
+        "--allow-mismatched",
+        action="store_true",
+        help="Allow aggregating paired runs with mismatched trace/config/profile (report warnings instead of failing).",
+    )
     p_agg.add_argument("--output", help="Write output to file.")
     p_agg.set_defaults(func=cmd_aggregate)
 

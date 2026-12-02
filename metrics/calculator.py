@@ -374,6 +374,7 @@ def compute_metrics(
         "trace_path": None if run_meta is None else run_meta.trace_path,
         "trace_sha256": None if run_meta is None else run_meta.trace_sha256,
         "profile_version": None if run_meta is None else run_meta.profile_version,
+        "block_size_tokens": None if run_meta is None else run_meta.block_size_tokens,
         "instances": None if run_meta is None else dict(run_meta.instances),
         "config": {} if run_meta is None else dict(run_meta.config),
         "completed": completed,

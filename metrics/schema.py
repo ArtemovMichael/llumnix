@@ -24,6 +24,30 @@ VALID_EVENT_TYPES = (
 )
 
 
+def _require_int(value: Any, field: str) -> int:
+    if type(value) is not int:
+        raise TypeError(f"{field} must be an integer, got {type(value).__name__} ({value!r})")
+    return value
+
+
+def _require_number(value: Any, field: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"{field} must be a number, got {type(value).__name__} ({value!r})")
+    return float(value)
+
+
+def _require_str(value: Any, field: str) -> str:
+    if not isinstance(value, str):
+        raise TypeError(f"{field} must be a string, got {type(value).__name__} ({value!r})")
+    return value
+
+
+def _require_bool(value: Any, field: str) -> bool:
+    if type(value) is not bool:
+        raise TypeError(f"{field} must be a bool, got {type(value).__name__} ({value!r})")
+    return value
+
+
 @dataclass
 class RunMeta:
     """Metadata header recorded as the first line (event_type='run_meta') of an event log."""
@@ -61,17 +85,25 @@ class RunMeta:
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> "RunMeta":
+        raw_mig = data.get("migration_enabled", False)
+        raw_blk = data.get("block_size_tokens", 16)
+        raw_inst = data.get("instances")
+        raw_cfg = data.get("config")
+        if raw_inst is not None and not isinstance(raw_inst, Mapping):
+            raise TypeError("instances must be a mapping")
+        if raw_cfg is not None and not isinstance(raw_cfg, Mapping):
+            raise TypeError("config must be a mapping")
         return cls(
-            schema_version=str(data.get("schema_version", SCHEMA_VERSION)),
-            run_id=str(data.get("run_id", "")),
-            policy=str(data.get("policy", "")),
-            migration_enabled=bool(data.get("migration_enabled", False)),
-            instances=dict(data.get("instances") or {}),
-            block_size_tokens=int(data.get("block_size_tokens", 16)),
-            trace_path=data.get("trace_path"),
-            trace_sha256=data.get("trace_sha256"),
-            profile_version=data.get("profile_version"),
-            config=dict(data.get("config") or {}),
+            schema_version=_require_str(data.get("schema_version", SCHEMA_VERSION), "schema_version"),
+            run_id=_require_str(data.get("run_id", ""), "run_id"),
+            policy=_require_str(data.get("policy", ""), "policy"),
+            migration_enabled=_require_bool(raw_mig, "migration_enabled"),
+            instances=dict(raw_inst or {}),
+            block_size_tokens=_require_int(raw_blk, "block_size_tokens"),
+            trace_path=None if data.get("trace_path") is None else _require_str(data["trace_path"], "trace_path"),
+            trace_sha256=None if data.get("trace_sha256") is None else _require_str(data["trace_sha256"], "trace_sha256"),
+            profile_version=None if data.get("profile_version") is None else _require_str(data["profile_version"], "profile_version"),
+            config=dict(raw_cfg or {}),
         )
 
     def instance_capacities(self) -> dict[str, int]:
@@ -217,56 +249,61 @@ class Event:
             for inst_id, state in raw_mem.items():
                 if not isinstance(state, Mapping):
                     raise ValueError(f"memory state for instance '{inst_id}' must be a mapping")
-                memory[str(inst_id)] = {
-                    "used_blocks": int(state["used_blocks"]),
-                    "reserved_blocks": int(state["reserved_blocks"]),
+                memory[_require_str(inst_id, "memory key")] = {
+                    "used_blocks": _require_int(state["used_blocks"], f"memory.{inst_id}.used_blocks"),
+                    "reserved_blocks": _require_int(
+                        state["reserved_blocks"], f"memory.{inst_id}.reserved_blocks"
+                    ),
                 }
-        extra = dict(data.get("extra") or {})
+        raw_extra = data.get("extra")
+        if raw_extra is not None and not isinstance(raw_extra, Mapping):
+            raise TypeError("extra must be a mapping")
+        extra = dict(raw_extra or {})
         for k, v in data.items():
             if k not in known:
                 extra[k] = v
         return cls(
-            time=float(data["time"]),
-            seq=int(data["seq"]),
-            event_type=str(data["event_type"]),
-            request_id=None if data.get("request_id") is None else str(data["request_id"]),
-            instance=None if data.get("instance") is None else str(data["instance"]),
-            priority=None if data.get("priority") is None else str(data["priority"]),
-            slo_s=None if data.get("slo_s") is None else float(data["slo_s"]),
-            input_tokens=None if data.get("input_tokens") is None else int(data["input_tokens"]),
-            output_tokens=None if data.get("output_tokens") is None else int(data["output_tokens"]),
+            time=_require_number(data["time"], "time"),
+            seq=_require_int(data["seq"], "seq"),
+            event_type=_require_str(data["event_type"], "event_type"),
+            request_id=None if data.get("request_id") is None else _require_str(data["request_id"], "request_id"),
+            instance=None if data.get("instance") is None else _require_str(data["instance"], "instance"),
+            priority=None if data.get("priority") is None else _require_str(data["priority"], "priority"),
+            slo_s=None if data.get("slo_s") is None else _require_number(data["slo_s"], "slo_s"),
+            input_tokens=None if data.get("input_tokens") is None else _require_int(data["input_tokens"], "input_tokens"),
+            output_tokens=None if data.get("output_tokens") is None else _require_int(data["output_tokens"], "output_tokens"),
             memory=memory,
-            migration_id=None if data.get("migration_id") is None else str(data["migration_id"]),
-            src_instance=None if data.get("src_instance") is None else str(data["src_instance"]),
-            dst_instance=None if data.get("dst_instance") is None else str(data["dst_instance"]),
+            migration_id=None if data.get("migration_id") is None else _require_str(data["migration_id"], "migration_id"),
+            src_instance=None if data.get("src_instance") is None else _require_str(data["src_instance"], "src_instance"),
+            dst_instance=None if data.get("dst_instance") is None else _require_str(data["dst_instance"], "dst_instance"),
             reserved_blocks=(
-                None if data.get("reserved_blocks") is None else int(data["reserved_blocks"])
+                None if data.get("reserved_blocks") is None else _require_int(data["reserved_blocks"], "reserved_blocks")
             ),
             delta_reserved_blocks=(
                 None
                 if data.get("delta_reserved_blocks") is None
-                else int(data["delta_reserved_blocks"])
+                else _require_int(data["delta_reserved_blocks"], "delta_reserved_blocks")
             ),
             precopy_duration_s=(
-                None if data.get("precopy_duration_s") is None else float(data["precopy_duration_s"])
+                None if data.get("precopy_duration_s") is None else _require_number(data["precopy_duration_s"], "precopy_duration_s")
             ),
             final_copy_duration_s=(
                 None
                 if data.get("final_copy_duration_s") is None
-                else float(data["final_copy_duration_s"])
+                else _require_number(data["final_copy_duration_s"], "final_copy_duration_s")
             ),
             copy_duration_s=(
-                None if data.get("copy_duration_s") is None else float(data["copy_duration_s"])
+                None if data.get("copy_duration_s") is None else _require_number(data["copy_duration_s"], "copy_duration_s")
             ),
             pause_duration_s=(
-                None if data.get("pause_duration_s") is None else float(data["pause_duration_s"])
+                None if data.get("pause_duration_s") is None else _require_number(data["pause_duration_s"], "pause_duration_s")
             ),
             copied_blocks=(
-                None if data.get("copied_blocks") is None else int(data["copied_blocks"])
+                None if data.get("copied_blocks") is None else _require_int(data["copied_blocks"], "copied_blocks")
             ),
-            reason=None if data.get("reason") is None else str(data["reason"]),
-            status=None if data.get("status") is None else str(data["status"]),
-            stop_reason=None if data.get("stop_reason") is None else str(data["stop_reason"]),
+            reason=None if data.get("reason") is None else _require_str(data["reason"], "reason"),
+            status=None if data.get("status") is None else _require_str(data["status"], "status"),
+            stop_reason=None if data.get("stop_reason") is None else _require_str(data["stop_reason"], "stop_reason"),
             extra=extra,
         )
 

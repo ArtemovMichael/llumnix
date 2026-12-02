@@ -14,6 +14,24 @@ DEFAULT_MAX_MODEL_LEN = 2048
 TIME_EPS = 1e-12
 
 
+def _require_str(value: Any, field: str) -> str:
+    if not isinstance(value, str):
+        raise TypeError(f"{field} must be a string, got {type(value).__name__} ({value!r})")
+    return value
+
+
+def _require_int(value: Any, field: str) -> int:
+    if type(value) is not int:
+        raise TypeError(f"{field} must be an integer, got {type(value).__name__} ({value!r})")
+    return value
+
+
+def _require_number(value: Any, field: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"{field} must be a number, got {type(value).__name__} ({value!r})")
+    return float(value)
+
+
 @dataclass(frozen=True)
 class TraceRequest:
     """Single input request in a simulation workload trace."""
@@ -39,13 +57,15 @@ class TraceRequest:
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> "TraceRequest":
+        raw_priority = data.get("priority", "normal")
+        raw_slo = data.get("slo_s")
         return cls(
-            request_id=str(data["request_id"]),
-            arrival_time_s=float(data["arrival_time_s"]),
-            input_tokens=int(data["input_tokens"]),
-            output_tokens=int(data["output_tokens"]),
-            priority=str(data.get("priority", "normal")),
-            slo_s=None if data.get("slo_s") is None else float(data["slo_s"]),
+            request_id=_require_str(data["request_id"], "request_id"),
+            arrival_time_s=_require_number(data["arrival_time_s"], "arrival_time_s"),
+            input_tokens=_require_int(data["input_tokens"], "input_tokens"),
+            output_tokens=_require_int(data["output_tokens"], "output_tokens"),
+            priority=_require_str(raw_priority, "priority"),
+            slo_s=None if raw_slo is None else _require_number(raw_slo, "slo_s"),
         )
 
 
@@ -88,14 +108,18 @@ def validate_trace(
     prev_t: float | None = None
 
     for idx, req in enumerate(requests):
-        if not req.request_id:
-            errors.append(f"row {idx}: empty request_id")
+        if not isinstance(req.request_id, str) or not req.request_id:
+            errors.append(f"row {idx}: invalid or empty request_id={req.request_id!r}")
         elif req.request_id in seen_ids:
             errors.append(f"row {idx}: duplicate request_id '{req.request_id}'")
         else:
             seen_ids.add(req.request_id)
 
-        if not math.isfinite(req.arrival_time_s):
+        if isinstance(req.arrival_time_s, bool) or not isinstance(req.arrival_time_s, (int, float)):
+            errors.append(
+                f"row {idx} ({req.request_id}): non-numeric arrival_time_s={req.arrival_time_s!r}"
+            )
+        elif not math.isfinite(req.arrival_time_s):
             errors.append(
                 f"row {idx} ({req.request_id}): non-finite arrival_time_s={req.arrival_time_s}"
             )
@@ -110,26 +134,41 @@ def validate_trace(
                 )
             prev_t = req.arrival_time_s
 
-        if req.input_tokens <= 0:
+        in_is_int = type(req.input_tokens) is int
+        out_is_int = type(req.output_tokens) is int
+        if not in_is_int:
+            errors.append(
+                f"row {idx} ({req.request_id}): non-integer input_tokens={req.input_tokens!r}"
+            )
+        elif req.input_tokens <= 0:
             errors.append(
                 f"row {idx} ({req.request_id}): non-positive input_tokens={req.input_tokens}"
             )
-        if req.output_tokens <= 0:
+        if not out_is_int:
+            errors.append(
+                f"row {idx} ({req.request_id}): non-integer output_tokens={req.output_tokens!r}"
+            )
+        elif req.output_tokens <= 0:
             errors.append(
                 f"row {idx} ({req.request_id}): non-positive output_tokens={req.output_tokens}"
             )
-        if req.input_tokens + req.output_tokens > max_model_len:
+        if in_is_int and out_is_int and req.input_tokens + req.output_tokens > max_model_len:
             errors.append(
                 f"row {idx} ({req.request_id}): input+output="
                 f"{req.input_tokens + req.output_tokens} > max_model_len={max_model_len}"
             )
-        if req.priority not in VALID_PRIORITIES:
+        if not isinstance(req.priority, str) or req.priority not in VALID_PRIORITIES:
             errors.append(
                 f"row {idx} ({req.request_id}): invalid priority '{req.priority}'"
             )
-        if req.slo_s is not None and (not math.isfinite(req.slo_s) or req.slo_s <= 0):
+        if req.slo_s is not None and (
+            isinstance(req.slo_s, bool)
+            or not isinstance(req.slo_s, (int, float))
+            or not math.isfinite(req.slo_s)
+            or req.slo_s <= 0
+        ):
             errors.append(
-                f"row {idx} ({req.request_id}): invalid slo_s={req.slo_s}"
+                f"row {idx} ({req.request_id}): invalid slo_s={req.slo_s!r}"
             )
 
     return errors

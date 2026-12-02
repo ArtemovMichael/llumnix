@@ -12,6 +12,101 @@ from .validator import validate_event_log
 TIME_EPS = 1e-9
 
 
+def _is_migration_only_config_key(key: str) -> bool:
+    low = key.lower()
+    return low == "migration_enabled" or low.startswith("migration_")
+
+
+def _config_values_equal(a: Any, b: Any) -> bool:
+    if isinstance(a, bool) or isinstance(b, bool):
+        return type(a) is type(b) and a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return math.isfinite(a) and math.isfinite(b) and abs(float(a) - float(b)) <= TIME_EPS
+    if isinstance(a, Mapping) and isinstance(b, Mapping):
+        if set(a.keys()) != set(b.keys()):
+            return False
+        return all(_config_values_equal(a[k], b[k]) for k in a)
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        if len(a) != len(b):
+            return False
+        return all(_config_values_equal(x, y) for x, y in zip(a, b))
+    return a == b
+
+
+def _check_run_meta_parity(
+    no_mig_meta: RunMeta | None,
+    with_mig_meta: RunMeta | None,
+) -> tuple[list[str], list[str], bool]:
+    """Compare cluster instances, block size, trace checksum, profile version, and config."""
+    issues: list[str] = []
+    warnings: list[str] = []
+
+    if no_mig_meta is None and with_mig_meta is None:
+        warnings.append(
+            "Both runs omit run_meta; configuration and profile parity could not be verified"
+        )
+        return issues, warnings, True
+    if no_mig_meta is None or with_mig_meta is None:
+        issues.append(
+            "Only one run provides run_meta; cannot verify configuration and profile parity"
+        )
+        return issues, warnings, False
+
+    if no_mig_meta.migration_enabled:
+        issues.append("no_migration run has run_meta.migration_enabled=True")
+
+    no_caps = no_mig_meta.instance_capacities()
+    wi_caps = with_mig_meta.instance_capacities()
+    if no_caps != wi_caps:
+        issues.append(
+            f"Instance capacities differ: no_mig={no_caps} vs with_mig={wi_caps}"
+        )
+    elif not _config_values_equal(no_mig_meta.instances, with_mig_meta.instances):
+        issues.append(
+            f"Instance metadata differs: no_mig={no_mig_meta.instances} vs with_mig={with_mig_meta.instances}"
+        )
+
+    if no_mig_meta.block_size_tokens != with_mig_meta.block_size_tokens:
+        issues.append(
+            f"block_size_tokens differs: no_mig={no_mig_meta.block_size_tokens} "
+            f"vs with_mig={with_mig_meta.block_size_tokens}"
+        )
+
+    if no_mig_meta.profile_version != with_mig_meta.profile_version:
+        issues.append(
+            f"profile_version differs: no_mig={no_mig_meta.profile_version!r} "
+            f"vs with_mig={with_mig_meta.profile_version!r}"
+        )
+    elif no_mig_meta.profile_version is None:
+        warnings.append(
+            "profile_version is omitted in both runs; profile parity could not be verified"
+        )
+
+    if (
+        no_mig_meta.trace_sha256 is not None
+        and with_mig_meta.trace_sha256 is not None
+        and no_mig_meta.trace_sha256 != with_mig_meta.trace_sha256
+    ):
+        issues.append(
+            f"trace_sha256 differs: no_mig={no_mig_meta.trace_sha256[:12]} "
+            f"vs with_mig={with_mig_meta.trace_sha256[:12]}"
+        )
+    elif (no_mig_meta.trace_sha256 is None) != (with_mig_meta.trace_sha256 is None):
+        warnings.append("Only one run records trace_sha256 in run_meta")
+
+    no_cfg = no_mig_meta.config or {}
+    wi_cfg = with_mig_meta.config or {}
+    for key in sorted(set(no_cfg.keys()) | set(wi_cfg.keys())):
+        if _is_migration_only_config_key(key):
+            continue
+        if key not in no_cfg or key not in wi_cfg or not _config_values_equal(no_cfg[key], wi_cfg[key]):
+            issues.append(
+                f"config['{key}'] differs: no_mig={no_cfg.get(key)!r} vs with_mig={wi_cfg.get(key)!r}"
+            )
+
+    return issues, warnings, len(issues) == 0
+
+
 def compare_paired_runs(
     no_mig_meta: RunMeta | None,
     no_mig_events: Sequence[Event],
@@ -31,7 +126,9 @@ def compare_paired_runs(
     req_no = {r["request_id"]: r for r in m_no["requests"]}
     req_with = {r["request_id"]: r for r in m_with["requests"]}
 
-    pairing_issues: list[str] = []
+    pairing_issues, pairing_warnings, config_matches = _check_run_meta_parity(
+        no_mig_meta, with_mig_meta
+    )
     initial_assignment_matches = True
     if set(req_no.keys()) != set(req_with.keys()):
         initial_assignment_matches = False
@@ -192,7 +289,9 @@ def compare_paired_runs(
     return {
         "valid_pairing": val_no.ok and val_with.ok and len(pairing_issues) == 0,
         "initial_assignment_matches": initial_assignment_matches,
+        "config_matches": config_matches,
         "pairing_issues": pairing_issues,
+        "pairing_warnings": pairing_warnings,
         "validation": {
             "no_migration": val_no.to_dict(),
             "with_migration": val_with.to_dict(),
@@ -284,7 +383,8 @@ def format_paired_comparison_markdown(report: Mapping[str, Any]) -> str:
     lines.append("")
     lines.append(
         f"- Проверка журналов и условий сравнения: **{'OK' if report['valid_pairing'] else 'ЕСТЬ ПРОБЛЕМЫ'}** "
-        f"(совпадение начального назначения: **{'да' if report['initial_assignment_matches'] else 'нет'}**)"
+        f"(совпадение начального назначения: **{'да' if report['initial_assignment_matches'] else 'нет'}**, "
+        f"совпадение конфигурации и профиля: **{'да' if report.get('config_matches', True) else 'нет'}**)"
     )
     for label, key in (("без миграции", "no_migration"), ("с миграцией", "with_migration")):
         val_rep = report.get("validation", {}).get(key, {})
@@ -295,6 +395,8 @@ def format_paired_comparison_markdown(report: Mapping[str, Any]) -> str:
     if report["pairing_issues"]:
         for issue in report["pairing_issues"]:
             lines.append(f"  - Ошибка при сравнении запусков: {issue}")
+    for warn in report.get("pairing_warnings", []):
+        lines.append(f"  - Предупреждение: {warn}")
     lines.append("")
 
     wr = report.get("waiting_request")

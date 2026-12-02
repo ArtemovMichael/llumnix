@@ -328,6 +328,134 @@ class TestCalculatorAndCompare(unittest.TestCase):
             self.assertEqual(rc_missing, 1)
             self.assertIn("Error:", err_buf.getvalue())
 
+    def test_compare_and_aggregate_reject_mismatched_config_memory_and_profile(self) -> None:
+        base_events = [
+            Event(0.0, 1, "request_arrive", request_id="r1", instance="A", priority="normal", slo_s=5.0),
+            Event(0.0, 2, "prefill_start", request_id="r1", instance="A", memory={"A": {"used_blocks": 4, "reserved_blocks": 0}}),
+            Event(1.0, 3, "request_finish", request_id="r1", instance="A", memory={"A": {"used_blocks": 0, "reserved_blocks": 0}}),
+        ]
+        meta_no = RunMeta(
+            run_id="no-mig",
+            policy="llumnix_no_migration",
+            migration_enabled=False,
+            instances={"A": {"capacity_blocks": 963}, "B": {"capacity_blocks": 963}},
+            block_size_tokens=16,
+            profile_version="llama7b-a10-v1",
+            trace_sha256="aaaa1111",
+            config={"mixed_step_factor": 1.0, "step_model": "a10-fit-v1"},
+        )
+        # Valid pair: migration-only config keys on with_mig are allowed
+        meta_ok = RunMeta(
+            run_id="with-mig",
+            policy="llumnix",
+            migration_enabled=True,
+            instances={"A": {"capacity_blocks": 963}, "B": {"capacity_blocks": 963}},
+            block_size_tokens=16,
+            profile_version="llama7b-a10-v1",
+            trace_sha256="aaaa1111",
+            config={
+                "mixed_step_factor": 1.0,
+                "step_model": "a10-fit-v1",
+                "migration_cost": 1.0,
+                "migration_check_period_s": 0.1,
+            },
+        )
+        rep_ok = compare_paired_runs(meta_no, base_events, meta_ok, base_events)
+        self.assertTrue(rep_ok["valid_pairing"], rep_ok["pairing_issues"])
+        self.assertTrue(rep_ok["config_matches"])
+        self.assertEqual(rep_ok["pairing_warnings"], [])
+
+        # Mismatched capacity, block size, profile_version, trace_sha256, and step model config
+        meta_diff = RunMeta(
+            run_id="with-mig-diff",
+            policy="llumnix",
+            migration_enabled=True,
+            instances={"A": {"capacity_blocks": 512}, "B": {"capacity_blocks": 512}},
+            block_size_tokens=32,
+            profile_version="llama7b-a10-v2",
+            trace_sha256="bbbb2222",
+            config={"mixed_step_factor": 1.5, "step_model": "a10-fit-v2"},
+        )
+        rep_bad = compare_paired_runs(meta_no, base_events, meta_diff, base_events)
+        self.assertFalse(rep_bad["valid_pairing"])
+        self.assertFalse(rep_bad["config_matches"])
+        joined = "\n".join(rep_bad["pairing_issues"])
+        self.assertIn("Instance capacities differ", joined)
+        self.assertIn("block_size_tokens differs", joined)
+        self.assertIn("profile_version differs", joined)
+        self.assertIn("trace_sha256 differs", joined)
+        self.assertIn("config['mixed_step_factor'] differs", joined)
+        self.assertIn("config['step_model'] differs", joined)
+
+        md = format_paired_comparison_markdown(rep_bad)
+        self.assertIn("ЕСТЬ ПРОБЛЕМЫ", md)
+        self.assertIn("совпадение конфигурации и профиля: **нет**", md)
+
+        # Missing run_meta on one side is also rejected
+        rep_half_meta = compare_paired_runs(meta_no, base_events, None, base_events)
+        self.assertFalse(rep_half_meta["valid_pairing"])
+        self.assertFalse(rep_half_meta["config_matches"])
+
+        # CLI compare and CLI aggregate both reject mismatched runs by default
+        with tempfile.TemporaryDirectory() as tmpdir:
+            p1 = Path(tmpdir) / "no.jsonl"
+            p2 = Path(tmpdir) / "wi.jsonl"
+            write_event_log(p1, meta_no, base_events)
+            write_event_log(p2, meta_diff, base_events)
+            out_buf = io.StringIO()
+            with contextlib.redirect_stdout(out_buf):
+                rc_cmp = metrics_cli_main(["compare", str(p1), str(p2), "--format", "markdown"])
+            self.assertEqual(rc_cmp, 1)
+            self.assertIn("profile_version differs", out_buf.getvalue())
+
+            err_buf = io.StringIO()
+            with contextlib.redirect_stderr(err_buf):
+                rc_agg = metrics_cli_main(["aggregate", "--baseline", str(p1), "--candidate", str(p2)])
+            self.assertEqual(rc_agg, 1)
+            self.assertIn("Incompatible paired runs", err_buf.getvalue())
+
+            out_allow = io.StringIO()
+            with contextlib.redirect_stdout(out_allow):
+                rc_allow = metrics_cli_main(
+                    ["aggregate", "--baseline", str(p1), "--candidate", str(p2), "--allow-mismatched"]
+                )
+            self.assertEqual(rc_allow, 0)
+            self.assertIn("profile_version mismatch", out_allow.getvalue())
+
+        # aggregate_paired_runs raises ValueError by default, warns when strict=False
+        m_no = compute_metrics(meta_no, base_events)
+        m_diff = compute_metrics(meta_diff, base_events)
+        with self.assertRaises(ValueError):
+            aggregate_paired_runs([m_no], [m_diff])
+        agg_warn_rep = aggregate_paired_runs([m_no], [m_diff], strict=False)
+        agg_warn = "\n".join(agg_warn_rep["pairing_warnings"])
+        self.assertIn("instances mismatch", agg_warn)
+        self.assertIn("profile_version mismatch", agg_warn)
+        self.assertIn("config['mixed_step_factor'] mismatch", agg_warn)
+
+    def test_schema_rejects_bool_and_float_coercion_in_event_and_run_meta(self) -> None:
+        bad_events = [
+            {"time": True, "seq": 1, "event_type": "kv_update"},
+            {"time": 0.0, "seq": True, "event_type": "kv_update"},
+            {"time": 0.0, "seq": 1.5, "event_type": "kv_update"},
+            {"time": 0.0, "seq": 1, "event_type": "request_arrive", "input_tokens": 128.9},
+            {"time": 0.0, "seq": 1, "event_type": "request_arrive", "output_tokens": True},
+            {
+                "time": 0.0,
+                "seq": 1,
+                "event_type": "kv_update",
+                "memory": {"A": {"used_blocks": 4.9, "reserved_blocks": 0}},
+            },
+        ]
+        for payload in bad_events:
+            with self.assertRaises((TypeError, ValueError), msg=f"Should reject {payload}"):
+                Event.from_dict(payload)
+
+        with self.assertRaises(TypeError):
+            RunMeta.from_dict({"block_size_tokens": 16.5})
+        with self.assertRaises(TypeError):
+            RunMeta.from_dict({"migration_enabled": "yes"})
+
 
 if __name__ == "__main__":
     unittest.main()

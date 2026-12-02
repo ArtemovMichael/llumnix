@@ -5,6 +5,8 @@ from __future__ import annotations
 import statistics
 from typing import Any, Mapping, Sequence
 
+from .compare import _config_values_equal, _is_migration_only_config_key
+
 METRIC_SPECS: tuple[tuple[str, str, str, int], ...] = (
     ("initial_wait_mean_s", "Среднее ожидание, с", "с", 4),
     ("initial_wait_p95_s", "P95 ожидания, с", "с", 4),
@@ -92,6 +94,7 @@ def aggregate_paired_runs(
     *,
     baseline_label: str | None = None,
     candidate_label: str | None = None,
+    strict: bool = True,
 ) -> dict[str, Any]:
     """Aggregate paired repeats (candidate - baseline) with mean +/- std of metrics and deltas."""
     if not baseline_runs or not candidate_runs:
@@ -102,20 +105,51 @@ def aggregate_paired_runs(
             f"baseline={len(baseline_runs)}, candidate={len(candidate_runs)}"
         )
 
-    pairing_warnings: list[str] = []
+    pairing_issues: list[str] = []
     for idx, (b_run, c_run) in enumerate(zip(baseline_runs, candidate_runs)):
         b_sha = b_run.get("trace_sha256")
         c_sha = c_run.get("trace_sha256")
         if b_sha and c_sha and b_sha != c_sha:
-            pairing_warnings.append(
+            pairing_issues.append(
                 f"Repeat {idx}: trace_sha256 mismatch ({b_sha[:12]} vs {c_sha[:12]})"
             )
         b_cnt = b_run.get("counts", {}).get("arrived")
         c_cnt = c_run.get("counts", {}).get("arrived")
         if b_cnt is not None and c_cnt is not None and b_cnt != c_cnt:
-            pairing_warnings.append(
+            pairing_issues.append(
                 f"Repeat {idx}: arrived request count mismatch ({b_cnt} vs {c_cnt})"
             )
+        if not _config_values_equal(b_run.get("instances"), c_run.get("instances")):
+            pairing_issues.append(
+                f"Repeat {idx}: instances mismatch ({b_run.get('instances')} vs {c_run.get('instances')})"
+            )
+        if b_run.get("block_size_tokens") != c_run.get("block_size_tokens"):
+            pairing_issues.append(
+                f"Repeat {idx}: block_size_tokens mismatch "
+                f"({b_run.get('block_size_tokens')} vs {c_run.get('block_size_tokens')})"
+            )
+        if b_run.get("profile_version") != c_run.get("profile_version"):
+            pairing_issues.append(
+                f"Repeat {idx}: profile_version mismatch "
+                f"({b_run.get('profile_version')!r} vs {c_run.get('profile_version')!r})"
+            )
+        b_cfg = b_run.get("config") or {}
+        c_cfg = c_run.get("config") or {}
+        for key in sorted(set(b_cfg.keys()) | set(c_cfg.keys())):
+            if _is_migration_only_config_key(key):
+                continue
+            if key not in b_cfg or key not in c_cfg or not _config_values_equal(b_cfg[key], c_cfg[key]):
+                pairing_issues.append(
+                    f"Repeat {idx}: config['{key}'] mismatch ({b_cfg.get(key)!r} vs {c_cfg.get(key)!r})"
+                )
+
+    if strict and pairing_issues:
+        raise ValueError(
+            "Incompatible paired runs cannot be aggregated:\n"
+            + "\n".join(f"  - {msg}" for msg in pairing_issues)
+        )
+
+    pairing_warnings = list(pairing_issues)
 
     b_agg = aggregate_runs(baseline_runs)
     c_agg = aggregate_runs(candidate_runs)

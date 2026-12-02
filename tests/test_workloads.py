@@ -240,6 +240,35 @@ class TestWorkloads(unittest.TestCase):
                 self.assertEqual(workloads_cli_main(["validate-trace", str(Path(tmpdir) / "missing.jsonl")]), 1)
             self.assertIn("Error:", err_missing.getvalue())
 
+    def test_trace_loader_and_validator_reject_float_and_bool_coercion(self) -> None:
+        from workloads.trace import TraceRequest
+
+        bad_rows = [
+            '{"request_id": "r1", "arrival_time_s": 0.0, "input_tokens": 128.9, "output_tokens": 64, "priority": "normal"}',
+            '{"request_id": "r1", "arrival_time_s": 0.0, "input_tokens": 128, "output_tokens": true, "priority": "normal"}',
+            '{"request_id": "r1", "arrival_time_s": true, "input_tokens": 128, "output_tokens": 64, "priority": "normal"}',
+            '{"request_id": "r1", "arrival_time_s": 0.0, "input_tokens": 128, "output_tokens": 64, "priority": "normal", "slo_s": false}',
+            '{"request_id": 123, "arrival_time_s": 0.0, "input_tokens": 128, "output_tokens": 64, "priority": "normal"}',
+            '{"request_id": "r1", "arrival_time_s": 0.0, "input_tokens": 128, "output_tokens": 64, "priority": 1}',
+        ]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            for idx, line in enumerate(bad_rows):
+                p = Path(tmpdir) / f"bad_{idx}.jsonl"
+                p.write_text(line + "\n", encoding="utf-8")
+                with self.assertRaises(ValueError, msg=f"load_trace should reject {line}"):
+                    load_trace(p)
+                err_buf = io.StringIO()
+                with contextlib.redirect_stderr(err_buf):
+                    rc = workloads_cli_main(["validate-trace", str(p)])
+                self.assertEqual(rc, 1)
+
+        # Direct validate_trace call must also reject float/bool tokens without coercion
+        errs = validate_trace([TraceRequest("r1", 0.0, 128.9, True, "normal", False)])  # type: ignore[arg-type]
+        joined = "\n".join(errs)
+        self.assertIn("non-integer input_tokens", joined)
+        self.assertIn("non-integer output_tokens", joined)
+        self.assertIn("invalid slo_s", joined)
+
 
 if __name__ == "__main__":
     unittest.main()
