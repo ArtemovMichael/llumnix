@@ -33,6 +33,7 @@ class RequestState:
     priority: str
     context_tokens: int
     required_blocks: int
+    allocated_blocks: int
     phase: str
     can_migrate: bool
 
@@ -83,8 +84,8 @@ class _Request:
     def snapshot(self, phase):
         return RequestState(
             self.trace.request_id, self.trace.arrival_time_s, self.trace.input_tokens,
-            self.trace.priority, self.computed, blocks(self.prefill_target), phase,
-            phase == "decode" and self.can_migrate,
+            self.trace.priority, self.computed, blocks(self.prefill_target), self.allocated,
+            phase, phase == "decode" and self.can_migrate,
         )
 
 

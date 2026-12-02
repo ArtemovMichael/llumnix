@@ -10,7 +10,7 @@ from typing import Any, Sequence
 
 from .aggregate import aggregate_paired_runs, aggregate_runs, format_aggregate_markdown
 from .calculator import compute_metrics, format_metrics_markdown
-from .compare import compare_paired_runs, format_paired_comparison_markdown
+from .compare import compare_paired_runs, format_paired_comparison_markdown, format_paired_comparison_text
 from .schema import load_event_log
 from .validator import validate_event_log
 
@@ -65,10 +65,15 @@ def cmd_compare(args: argparse.Namespace) -> int:
         waiting_request_id=args.waiting_request,
         allow_incomplete=args.allow_incomplete,
     )
-    if args.format == "markdown":
+    output_format = args.format
+    if output_format is None:
+        output_format = "text" if not args.output and sys.stdout.isatty() else "markdown"
+    if output_format == "markdown":
         text = format_paired_comparison_markdown(report)
-    else:
+    elif output_format == "json":
         text = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+    else:
+        text = format_paired_comparison_text(report)
     _emit(text, args.output)
     return 0 if report["valid_pairing"] else 1
 
@@ -209,7 +214,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_cmp.add_argument("no_migration", help="Path to JSONL log without migration.")
     p_cmp.add_argument("with_migration", help="Path to JSONL log with migration.")
     p_cmp.add_argument("--waiting-request", help="Explicit request_id of the waiting request.")
-    p_cmp.add_argument("--format", choices=("json", "markdown"), default="markdown")
+    p_cmp.add_argument("--format", choices=("text", "json", "markdown"),
+                       help="Default: text in the terminal, Markdown for files and redirected output.")
     p_cmp.add_argument("--allow-incomplete", action="store_true")
     p_cmp.add_argument("--output", help="Write output to file.")
     p_cmp.set_defaults(func=cmd_compare)

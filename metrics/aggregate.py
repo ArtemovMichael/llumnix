@@ -170,7 +170,7 @@ def format_aggregate_markdown(summary: Mapping[str, Any]) -> str:
         b_lbl = summary["baseline_label"]
         c_lbl = summary["candidate_label"]
         lines.append(
-            f"## Сводка по {summary['repeat_count']} парным повторам (`{c_lbl}` vs `{b_lbl}`)"
+            f"## Сводка запусков (`{c_lbl}` и `{b_lbl}`, по {summary['repeat_count']} на вариант)"
         )
         lines.append("")
         b_inc = summary["baseline"]["incomplete_count"]
@@ -180,7 +180,7 @@ def format_aggregate_markdown(summary: Mapping[str, Any]) -> str:
                 f"- Внимание: есть неполные запуски (`{b_lbl}`: {b_inc}, `{c_lbl}`: {c_inc})."
             )
         for warn in summary.get("pairing_warnings", []):
-            lines.append(f"- Предупреждение парности: {warn}")
+            lines.append(f"- Расхождение между запусками: {warn}")
         lines.append("")
         lines.append(
             f"| Метрика | `{b_lbl}` (ср. ± σ) | `{c_lbl}` (ср. ± σ) | Разница (`{c_lbl}` − `{b_lbl}`) |"

@@ -236,13 +236,54 @@ def _fmt(val: float | int | None, digits: int = 4, signed: bool = False) -> str:
     return format(val, fmt_spec)
 
 
+def format_paired_comparison_text(report: Mapping[str, Any]) -> str:
+    if not report["valid_pairing"]:
+        lines = ["Проверка журналов не прошла."]
+        for key, label in (("no_migration", "без миграции"), ("with_migration", "с миграцией")):
+            for error in report["validation"][key]["errors"]:
+                lines.append(f"{label}: [{error['code']}] {error['message']}")
+        lines.extend(report["pairing_issues"])
+        return "\n".join(lines) + "\n"
+
+    lines = ["Журналы проверены. Начальные назначения совпали."]
+    request = report["waiting_request"]
+    if request is not None:
+        before, after = request["no_migration"], request["with_migration"]
+        lines.append(f"\nЗапрос {request['request_id']} на узле {request['initial_instance']}")
+        lines.append(f"{'Показатель':<24} {'Без миграции':>13} {'С миграцией':>13}")
+        for label, field in (
+            ("Начало обработки, с", "first_prefill_start_s"),
+            ("Ожидание, с", "initial_wait_s"),
+            ("Полное время, с", "total_time_s"),
+        ):
+            lines.append(f"{label:<24} {_fmt(before[field], 3):>13} {_fmt(after[field], 3):>13}")
+        if request["slo_s"] is not None:
+            deadline = f"SLO {request['slo_s']:g} с"
+            status = {True: "нарушен", False: "выполнен", None: "—"}
+            lines.append(f"{deadline:<24} {status[before['slo_violated']]:>13} {status[after['slo_violated']]:>13}")
+        delta = request["delta_with_minus_no"]["first_prefill_start_s"]
+        if delta is not None:
+            lines.append(f"Изменение времени старта: {delta:+.3f} с")
+
+    migrations = report["migrations_with_migration"]
+    lines.append(f"\nМиграции: завершено {migrations['completed']}, отменено {migrations['cancelled']}")
+    for move in migrations["details"]:
+        if move["outcome"] == "completed":
+            lines.append(f"{move['request_id']}: {move['src_instance']} → {move['dst_instance']}")
+            if move["kv_copy_duration_s"] is not None:
+                lines.append(f"  Копирование KV-кэша: {move['kv_copy_duration_s'] * 1000:.0f} мс")
+            if move["pause_duration_s"] is not None:
+                lines.append(f"  Пауза запроса:       {move['pause_duration_s'] * 1000:.0f} мс")
+    return "\n".join(lines) + "\n"
+
+
 def format_paired_comparison_markdown(report: Mapping[str, Any]) -> str:
     """Render paired comparison (without vs with migration) as Markdown for KT2."""
     lines: list[str] = []
-    lines.append("## Сравнение парного прогона (без миграции vs с миграцией)")
+    lines.append("## Сравнение запусков с миграцией и без неё")
     lines.append("")
     lines.append(
-        f"- Валидность журналов и парности: **{'OK' if report['valid_pairing'] else 'ЕСТЬ ПРОБЛЕМЫ'}** "
+        f"- Проверка журналов и условий сравнения: **{'OK' if report['valid_pairing'] else 'ЕСТЬ ПРОБЛЕМЫ'}** "
         f"(совпадение начального назначения: **{'да' if report['initial_assignment_matches'] else 'нет'}**)"
     )
     for label, key in (("без миграции", "no_migration"), ("с миграцией", "with_migration")):
@@ -253,7 +294,7 @@ def format_paired_comparison_markdown(report: Mapping[str, Any]) -> str:
             )
     if report["pairing_issues"]:
         for issue in report["pairing_issues"]:
-            lines.append(f"  - Проблема парности: {issue}")
+            lines.append(f"  - Ошибка при сравнении запусков: {issue}")
     lines.append("")
 
     wr = report.get("waiting_request")
