@@ -106,12 +106,17 @@ def aggregate_paired_runs(
         )
 
     pairing_issues: list[str] = []
+    pairing_warnings: list[str] = []
     for idx, (b_run, c_run) in enumerate(zip(baseline_runs, candidate_runs)):
         b_sha = b_run.get("trace_sha256")
         c_sha = c_run.get("trace_sha256")
         if b_sha and c_sha and b_sha != c_sha:
             pairing_issues.append(
                 f"Repeat {idx}: trace_sha256 mismatch ({b_sha[:12]} vs {c_sha[:12]})"
+            )
+        elif bool(b_sha) != bool(c_sha):
+            pairing_warnings.append(
+                f"Repeat {idx}: only one run records trace_sha256"
             )
         b_cnt = b_run.get("counts", {}).get("arrived")
         c_cnt = c_run.get("counts", {}).get("arrived")
@@ -149,7 +154,7 @@ def aggregate_paired_runs(
             + "\n".join(f"  - {msg}" for msg in pairing_issues)
         )
 
-    pairing_warnings = list(pairing_issues)
+    pairing_warnings.extend(pairing_issues)
 
     b_agg = aggregate_runs(baseline_runs)
     c_agg = aggregate_runs(candidate_runs)

@@ -57,7 +57,7 @@ events = engine.run([TraceRequest("example", 0, 128, 32)])
 write_event_log("/tmp/llumnix-engine.jsonl", meta, events)
 ```
 
-[Материалы КТ2](nis/checkpoints/02.md) · [Воспроизведение замеров A10](nis/data/llama7b-a10-mixed/README.md)
+[Материалы КТ2](nis/checkpoints/02.md) · [Формат трасс и журнала](nis/event-log-format.md) · [Воспроизведение замеров A10](nis/data/llama7b-a10-mixed/README.md)
 
 ## Запуск эксперимента КТ2
 

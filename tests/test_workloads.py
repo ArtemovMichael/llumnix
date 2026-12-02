@@ -86,6 +86,7 @@ class TestWorkloads(unittest.TestCase):
                 "14.0,GPT-4,200,100,Conversation log,ok",         # model_mismatch
                 "15.0,ChatGPT,200,100,API log,ok",                # log_type_mismatch
                 "16.0,ChatGPT,200,100,Conversation log,error",    # unsuccessful_status
+                "17.0,ChatGPT,200,100,Conversation log,",         # unsuccessful_status (empty)
                 "20.0,ChatGPT,300,120,Conversation log,ok",
                 "25.0,ChatGPT,512,64,Conversation log,ok",
             ]
@@ -113,7 +114,7 @@ class TestWorkloads(unittest.TestCase):
         self.assertEqual(ex["exceeds_max_model_len"], 1)
         self.assertEqual(ex["model_mismatch"], 1)
         self.assertEqual(ex["log_type_mismatch"], 1)
-        self.assertEqual(ex["unsuccessful_status"], 1)
+        self.assertEqual(ex["unsuccessful_status"], 2)
         self.assertEqual(meta["filtering_stats"]["kept_rows"], 3)
 
     def test_synthetic_single_parameter_change_preserves_other_attributes(self) -> None:

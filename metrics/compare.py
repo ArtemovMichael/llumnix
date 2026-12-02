@@ -54,6 +54,8 @@ def _check_run_meta_parity(
 
     if no_mig_meta.migration_enabled:
         issues.append("no_migration run has run_meta.migration_enabled=True")
+    if not with_mig_meta.migration_enabled:
+        warnings.append("with_migration run has run_meta.migration_enabled=False")
 
     no_caps = no_mig_meta.instance_capacities()
     wi_caps = with_mig_meta.instance_capacities()
@@ -129,6 +131,15 @@ def compare_paired_runs(
     pairing_issues, pairing_warnings, config_matches = _check_run_meta_parity(
         no_mig_meta, with_mig_meta
     )
+    if not allow_incomplete:
+        if not val_no.is_complete:
+            pairing_issues.append(
+                f"no_migration run is incomplete (stop_reason={val_no.stats.get('stop_reason')!r})"
+            )
+        if not val_with.is_complete:
+            pairing_issues.append(
+                f"with_migration run is incomplete (stop_reason={val_with.stats.get('stop_reason')!r})"
+            )
     initial_assignment_matches = True
     if set(req_no.keys()) != set(req_with.keys()):
         initial_assignment_matches = False

@@ -90,7 +90,7 @@ def prepare_burstgpt_trace(
             total_rows += 1
             if col_status is not None:
                 raw_status = (row.get(col_status) or "").strip().lower()
-                if raw_status and raw_status not in ("ok", "success", "succeeded", "200", "true", "1"):
+                if raw_status not in ("ok", "success", "succeeded", "200", "true", "1"):
                     exclusions["unsuccessful_status"] += 1
                     continue
 

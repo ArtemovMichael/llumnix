@@ -76,14 +76,14 @@ def generate_kt2_memory_wait_trace() -> tuple[list[TraceRequest], dict[str, Any]
     isolated_wait = estimate_isolated_time_s(1920, 64)
 
     a_init_blocks = 8 * math.ceil(1728 / BLOCK_SIZE_TOKENS)
-    a_peak_blocks = 8 * math.ceil((1728 + 160) / BLOCK_SIZE_TOKENS)
-    b_peak_blocks = 8 * math.ceil((1792 + 64) / BLOCK_SIZE_TOKENS)
+    a_peak_blocks = 8 * math.ceil((1728 + 160 - 1) / BLOCK_SIZE_TOKENS)
+    b_peak_blocks = 8 * math.ceil((1792 + 64 - 1) / BLOCK_SIZE_TOKENS)
     r16_init_blocks = math.ceil(1920 / BLOCK_SIZE_TOKENS)
-    r16_peak_blocks = math.ceil((1920 + 64) / BLOCK_SIZE_TOKENS)
-    a_post_mig_peak_blocks = 7 * math.ceil((1728 + 160) / BLOCK_SIZE_TOKENS) + r16_peak_blocks
+    r16_peak_blocks = math.ceil((1920 + 64 - 1) / BLOCK_SIZE_TOKENS)
+    a_post_mig_peak_blocks = 7 * math.ceil((1728 + 160 - 1) / BLOCK_SIZE_TOKENS) + r16_peak_blocks
     b_post_mig_peak_blocks = (
-        7 * math.ceil((1792 + 64) / BLOCK_SIZE_TOKENS)
-        + math.ceil((1728 + 160) / BLOCK_SIZE_TOKENS)
+        7 * math.ceil((1792 + 64 - 1) / BLOCK_SIZE_TOKENS)
+        + math.ceil((1728 + 160 - 1) / BLOCK_SIZE_TOKENS)
     )
 
     metadata: dict[str, Any] = {

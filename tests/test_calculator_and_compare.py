@@ -455,6 +455,62 @@ class TestCalculatorAndCompare(unittest.TestCase):
             RunMeta.from_dict({"block_size_tokens": 16.5})
         with self.assertRaises(TypeError):
             RunMeta.from_dict({"migration_enabled": "yes"})
+        with self.assertRaises(TypeError):
+            RunMeta.from_dict({"instances": {"A": {"capacity_blocks": 12.5}}})
+        with self.assertRaises(TypeError):
+            RunMeta.from_dict({"instances": {"A": {"capacity_blocks": True}}})
+        bad_meta = RunMeta("r", "llumnix", False, {"A": {"capacity_blocks": 12.5}})
+        with self.assertRaises(TypeError):
+            bad_meta.instance_capacities()
+
+    def test_compare_rejects_declared_incomplete_unless_allowed_and_warns_one_sided_sha(self) -> None:
+        meta_no = RunMeta(
+            "no",
+            "llumnix",
+            False,
+            {"A": {"capacity_blocks": 20}},
+            profile_version="v1",
+            trace_sha256="aaaa1111",
+        )
+        meta_wi = RunMeta(
+            "wi",
+            "llumnix",
+            True,
+            {"A": {"capacity_blocks": 20}},
+            profile_version="v1",
+        )
+        ev_inc = [
+            Event(0.0, 1, "request_arrive", request_id="r1", instance="A", priority="normal", slo_s=5.0),
+            Event(0.0, 2, "prefill_start", request_id="r1", instance="A", memory={"A": {"used_blocks": 4, "reserved_blocks": 0}}),
+            Event(1.0, 3, "run_end", status="incomplete", stop_reason="timeout"),
+        ]
+        ev_ok = [
+            Event(0.0, 1, "request_arrive", request_id="r1", instance="A", priority="normal", slo_s=5.0),
+            Event(0.0, 2, "prefill_start", request_id="r1", instance="A", memory={"A": {"used_blocks": 4, "reserved_blocks": 0}}),
+            Event(1.0, 3, "request_finish", request_id="r1", instance="A", memory={"A": {"used_blocks": 0, "reserved_blocks": 0}}),
+            Event(1.0, 4, "run_end", status="completed"),
+        ]
+
+        rep_strict = compare_paired_runs(meta_no, ev_inc, meta_wi, ev_ok, allow_incomplete=False)
+        self.assertFalse(rep_strict["valid_pairing"])
+        self.assertIn("no_migration run is incomplete", "\n".join(rep_strict["pairing_issues"]))
+
+        rep_allowed = compare_paired_runs(meta_no, ev_inc, meta_wi, ev_ok, allow_incomplete=True)
+        self.assertTrue(rep_allowed["valid_pairing"], rep_allowed["pairing_issues"])
+
+        # Passing migration_enabled=False as with_migration emits a warning
+        rep_both_no = compare_paired_runs(meta_no, ev_ok, meta_no, ev_ok)
+        self.assertTrue(rep_both_no["valid_pairing"], rep_both_no["pairing_issues"])
+        self.assertTrue(
+            any("migration_enabled=False" in w for w in rep_both_no["pairing_warnings"])
+        )
+
+        # aggregate_paired_runs warns when only one side records trace_sha256
+        agg = aggregate_paired_runs(
+            [compute_metrics(meta_no, ev_ok)],
+            [compute_metrics(meta_wi, ev_ok)],
+        )
+        self.assertTrue(any("only one run records trace_sha256" in w for w in agg["pairing_warnings"]))
 
 
 if __name__ == "__main__":

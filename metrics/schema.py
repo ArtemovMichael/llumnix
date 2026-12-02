@@ -93,12 +93,19 @@ class RunMeta:
             raise TypeError("instances must be a mapping")
         if raw_cfg is not None and not isinstance(raw_cfg, Mapping):
             raise TypeError("config must be a mapping")
+        instances = dict(raw_inst or {})
+        for inst_id, info in instances.items():
+            _require_str(inst_id, "instances key")
+            if isinstance(info, Mapping) and "capacity_blocks" in info:
+                _require_int(info["capacity_blocks"], f"instances.{inst_id}.capacity_blocks")
+            elif not isinstance(info, Mapping):
+                _require_int(info, f"instances.{inst_id}")
         return cls(
             schema_version=_require_str(data.get("schema_version", SCHEMA_VERSION), "schema_version"),
             run_id=_require_str(data.get("run_id", ""), "run_id"),
             policy=_require_str(data.get("policy", ""), "policy"),
             migration_enabled=_require_bool(raw_mig, "migration_enabled"),
-            instances=dict(raw_inst or {}),
+            instances=instances,
             block_size_tokens=_require_int(raw_blk, "block_size_tokens"),
             trace_path=None if data.get("trace_path") is None else _require_str(data["trace_path"], "trace_path"),
             trace_sha256=None if data.get("trace_sha256") is None else _require_str(data["trace_sha256"], "trace_sha256"),
@@ -110,9 +117,11 @@ class RunMeta:
         capacities: dict[str, int] = {}
         for inst_id, info in self.instances.items():
             if isinstance(info, Mapping) and "capacity_blocks" in info:
-                capacities[str(inst_id)] = int(info["capacity_blocks"])
-            elif isinstance(info, (int, float)):
-                capacities[str(inst_id)] = int(info)
+                capacities[str(inst_id)] = _require_int(
+                    info["capacity_blocks"], f"instances.{inst_id}.capacity_blocks"
+                )
+            elif not isinstance(info, Mapping):
+                capacities[str(inst_id)] = _require_int(info, f"instances.{inst_id}")
         return capacities
 
     @classmethod
