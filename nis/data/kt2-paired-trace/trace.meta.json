@@ -1,0 +1,59 @@
+{
+  "source": "kt2_handcrafted_memory_wait",
+  "generator": "workloads.kt2_trace.generate_kt2_memory_wait_trace",
+  "waiting_request_id": "r16",
+  "target_cluster": {
+    "instances": [
+      "A",
+      "B"
+    ],
+    "capacity_blocks_per_instance": 963,
+    "block_size_tokens": 16,
+    "max_num_seqs": 16,
+    "max_model_len": 2048
+  },
+  "expected_initial_assignment": {
+    "A": [
+      "r00",
+      "r02",
+      "r04",
+      "r06",
+      "r08",
+      "r10",
+      "r12",
+      "r14",
+      "r16"
+    ],
+    "B": [
+      "r01",
+      "r03",
+      "r05",
+      "r07",
+      "r09",
+      "r11",
+      "r13",
+      "r15"
+    ]
+  },
+  "analytical_checks": {
+    "a_initial_kv_blocks": 864,
+    "a_peak_kv_without_r16_blocks": 944,
+    "b_peak_kv_blocks": 928,
+    "r16_required_initial_blocks": 120,
+    "a_plus_r16_initial_blocks": 984,
+    "r16_must_wait_on_a": true,
+    "a_peak_after_one_migration_plus_r16_blocks": 950,
+    "zero_preemption_on_a_after_one_migration": true,
+    "b_peak_after_one_migration_blocks": 930,
+    "zero_preemption_on_b_after_one_migration": true,
+    "isolated_time_s": {
+      "a_background_1728_160": 5.5226,
+      "b_background_1792_64": 2.4365,
+      "r16_waiting_1920_64": 2.4741
+    }
+  },
+  "trace_file": "trace.jsonl",
+  "request_count": 17,
+  "max_model_len": 2048,
+  "sha256": "0bc57435eaadf51012327a0cde0a1587d9a7933491a8befd4742dc675b1d0e17"
+}

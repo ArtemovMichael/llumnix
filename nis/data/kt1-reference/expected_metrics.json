@@ -1,0 +1,11 @@
+{
+  "source": "nis/checkpoints/01.md#проверка-расчёта-метрик",
+  "initial_wait_mean_s": 1.0,
+  "slo_violation_rate_pct": 50.0,
+  "slo_violation_high_pct": 100.0,
+  "slo_violation_normal_pct": 0.0,
+  "memory_mean_blocks": 8.0,
+  "memory_peak_blocks": 14,
+  "migrations_completed": 1,
+  "migrations_cancelled": 0
+}

@@ -1,0 +1,10 @@
+{"event_type": "run_meta", "schema_version": "1.0", "run_id": "kt1-manual-reference", "policy": "llumnix", "migration_enabled": true, "instances": {"A": {"capacity_blocks": 12}, "B": {"capacity_blocks": 12}}, "block_size_tokens": 16, "profile_version": "manual-reference-kt1"}
+{"time": 0.0, "seq": 1, "event_type": "request_arrive", "request_id": "r1", "instance": "A", "priority": "high", "slo_s": 3.0}
+{"time": 0.0, "seq": 2, "event_type": "prefill_start", "request_id": "r1", "instance": "A", "memory": {"A": {"used_blocks": 4, "reserved_blocks": 0}, "B": {"used_blocks": 0, "reserved_blocks": 0}}}
+{"time": 1.0, "seq": 3, "event_type": "request_arrive", "request_id": "r2", "instance": "A", "priority": "normal", "slo_s": 4.0}
+{"time": 2.0, "seq": 4, "event_type": "migration_start", "migration_id": "m1", "request_id": "r1", "src_instance": "A", "dst_instance": "B", "reserved_blocks": 4, "memory": {"B": {"used_blocks": 0, "reserved_blocks": 4}}}
+{"time": 3.0, "seq": 5, "event_type": "migration_complete", "migration_id": "m1", "request_id": "r1", "src_instance": "A", "dst_instance": "B", "copy_duration_s": 1.0, "pause_duration_s": 0.0, "copied_blocks": 4, "memory": {"A": {"used_blocks": 0, "reserved_blocks": 0}, "B": {"used_blocks": 4, "reserved_blocks": 0}}}
+{"time": 3.0, "seq": 6, "event_type": "prefill_start", "request_id": "r2", "instance": "A", "memory": {"A": {"used_blocks": 10, "reserved_blocks": 0}}}
+{"time": 4.0, "seq": 7, "event_type": "request_finish", "request_id": "r1", "instance": "B", "memory": {"B": {"used_blocks": 0, "reserved_blocks": 0}}}
+{"time": 5.0, "seq": 8, "event_type": "request_finish", "request_id": "r2", "instance": "A", "memory": {"A": {"used_blocks": 0, "reserved_blocks": 0}}}
+{"time": 5.0, "seq": 9, "event_type": "run_end", "status": "completed"}

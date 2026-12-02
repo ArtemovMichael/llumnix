@@ -1,0 +1,17 @@
+{"request_id": "r00", "arrival_time_s": 0.0, "input_tokens": 1728, "output_tokens": 160, "priority": "normal", "slo_s": 15.0}
+{"request_id": "r01", "arrival_time_s": 0.01, "input_tokens": 1792, "output_tokens": 64, "priority": "normal", "slo_s": 15.0}
+{"request_id": "r02", "arrival_time_s": 0.5, "input_tokens": 1728, "output_tokens": 160, "priority": "normal", "slo_s": 15.0}
+{"request_id": "r03", "arrival_time_s": 0.51, "input_tokens": 1792, "output_tokens": 64, "priority": "normal", "slo_s": 15.0}
+{"request_id": "r04", "arrival_time_s": 1.0, "input_tokens": 1728, "output_tokens": 160, "priority": "normal", "slo_s": 15.0}
+{"request_id": "r05", "arrival_time_s": 1.01, "input_tokens": 1792, "output_tokens": 64, "priority": "normal", "slo_s": 15.0}
+{"request_id": "r06", "arrival_time_s": 1.5, "input_tokens": 1728, "output_tokens": 160, "priority": "normal", "slo_s": 15.0}
+{"request_id": "r07", "arrival_time_s": 1.51, "input_tokens": 1792, "output_tokens": 64, "priority": "normal", "slo_s": 15.0}
+{"request_id": "r08", "arrival_time_s": 2.0, "input_tokens": 1728, "output_tokens": 160, "priority": "normal", "slo_s": 15.0}
+{"request_id": "r09", "arrival_time_s": 2.01, "input_tokens": 1792, "output_tokens": 64, "priority": "normal", "slo_s": 15.0}
+{"request_id": "r10", "arrival_time_s": 2.5, "input_tokens": 1728, "output_tokens": 160, "priority": "normal", "slo_s": 15.0}
+{"request_id": "r11", "arrival_time_s": 2.51, "input_tokens": 1792, "output_tokens": 64, "priority": "normal", "slo_s": 15.0}
+{"request_id": "r12", "arrival_time_s": 3.0, "input_tokens": 1728, "output_tokens": 160, "priority": "normal", "slo_s": 15.0}
+{"request_id": "r13", "arrival_time_s": 3.01, "input_tokens": 1792, "output_tokens": 64, "priority": "normal", "slo_s": 15.0}
+{"request_id": "r14", "arrival_time_s": 3.5, "input_tokens": 1728, "output_tokens": 160, "priority": "normal", "slo_s": 15.0}
+{"request_id": "r15", "arrival_time_s": 3.51, "input_tokens": 1792, "output_tokens": 64, "priority": "normal", "slo_s": 15.0}
+{"request_id": "r16", "arrival_time_s": 4.1, "input_tokens": 1920, "output_tokens": 64, "priority": "normal", "slo_s": 7.0}
